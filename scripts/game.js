@@ -667,7 +667,7 @@ function showTip(pt) {
 	tip.innerHTML = name + " · " + Math.max(0, Math.ceil(d.hp)) + "/" + d.maxhp + " " + T("PV") + (d.kind === "weapon" ? " · " + plural(d.ammo, "disparo", "disparos") : "") +
 		'<div class="b"><i style="width:' + Math.max(0, d.hp / d.maxhp * 100) + '%"></i></div>';
 	tip.style.left = p.x * S / 16 + "%";
-	tip.style.top = (p.y - d.h / 2) * S / 9 + "%";
+	tip.style.top = ((p.y - d.h / 2) * S + VIEW.top) / VIEW.h * 100 + "%";
 	tip.classList.add("show");
 }
 $("btnClear").onclick = function () {
@@ -680,7 +680,7 @@ $("btnGo").onclick = startBattle;
 
 function svgPoint(e) {
 	var r = svg.getBoundingClientRect();
-	return { x: (e.clientX - r.left) / r.width * 1600, y: (e.clientY - r.top) / r.height * 900 };
+	return { x: (e.clientX - r.left) / r.width * 1600, y: (e.clientY - r.top) / r.height * VIEW.h - VIEW.top };
 }
 function cellAt(pt) { return { c: Math.floor(pt.x / S - ZP), r: Math.floor(baseY(ZP) - pt.y / S) }; }
 
@@ -1666,11 +1666,17 @@ function frame(ts) {
 	requestAnimationFrame(frame);
 }
 
+// The stage is 16:9 on a wide screen and grows taller, up to 4:3, on a squarer one (an iPad) so that it fills it.
+// The scene keeps its 1600 x 900 and its coordinates: the extra height is sky, VIEW.top units above y = 0.
+var VIEW = { top: 0, h: 900 };
 function fit() {
-	var w = Math.min(window.innerWidth, window.innerHeight * 16 / 9);
+	var ratio = Math.max(9 / 16, Math.min(3 / 4, window.innerHeight / window.innerWidth));
+	var w = Math.min(window.innerWidth, window.innerHeight / ratio);
 	stage.style.width = w + "px";
-	stage.style.height = w * 9 / 16 + "px";
+	stage.style.height = w * ratio + "px";
 	stage.style.fontSize = w / 100 + "px";
+	VIEW.h = Math.round(1600 * ratio); VIEW.top = VIEW.h - 900;
+	svg.setAttribute("viewBox", "0 " + (-VIEW.top) + " 1600 " + VIEW.h);
 }
 window.addEventListener("resize", fit);
 window.addEventListener("orientationchange", function () { setTimeout(fit, 200); });

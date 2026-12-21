@@ -204,7 +204,12 @@ Art.pro = (function () {
 			'<linearGradient id="gHaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + sky[2] + '" stop-opacity="0"/><stop offset="1" stop-color="' + sky[2] + '" stop-opacity=".75"/></linearGradient>' +
 			grad("gHillA", c("#6fae8c"), c("#4f9478")) + grad("gHillB", c("#5fb35a"), c("#3f8f48")) + grad("gHillC", c("#7fd04f"), c("#4fa83c")) + grad("gHillD", c("#8fdc55"), c("#58b53f")) +
 			grad("gCliff", c("#8a7460"), c("#3d3129")) + '<linearGradient id="gDepth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a120c" stop-opacity=".15"/><stop offset="1" stop-color="#1a120c" stop-opacity=".6"/></linearGradient>' + grad("gWater", c("#bfeaff"), c("#3f9fe0")) + '</defs>';
+		// On a screen taller than 16:9 the view grows upwards (see fit in game.js): more sky above y = 0
+		s += '<rect x="-60" y="-460" width="1720" height="404" fill="' + sky[0] + '"/>';
 		s += '<rect x="-60" y="-60" width="1720" height="' + (G + 60) + '" fill="url(#gSky)"/>';
+		if (t.night)
+			for (i = 0; i < 40; i++)
+				s += '<circle class="twinkle" style="animation-delay:' + (-rnd() * 4).toFixed(1) + 's" cx="' + f0(rnd() * 1600) + '" cy="' + f0(-rnd() * 300) + '" r="' + (0.8 + rnd() * 1.5).toFixed(1) + '" fill="#fff"/>';
 		if (t.night)
 			for (i = 0; i < 80; i++)
 				s += '<circle class="twinkle" style="animation-delay:' + (-rnd() * 4).toFixed(1) + 's" cx="' + f0(rnd() * 1600) + '" cy="' + f0(rnd() * 380) + '" r="' + (0.8 + rnd() * 1.5).toFixed(1) + '" fill="#fff"/>';
@@ -221,9 +226,9 @@ Art.pro = (function () {
 			}
 			return k + '<ellipse cx="0" cy="0" rx="86" ry="14" fill="' + c("#ffffff") + '"/><ellipse cx="6" cy="9" rx="70" ry="6" fill="' + c("#d3e4f5") + '"/></g>';
 		}
-		for (i = 0; i < 7; i++) {
+		for (i = 0; i < 10; i++) {
 			var dur = 140 + rnd() * 160;
-			s += '<g class="cloud" opacity="' + (t.night ? 0.35 : 0.95) + '" style="animation-duration:' + f0(dur) + 's;animation-delay:' + f0(-rnd() * dur) + 's">' + cloud(0, 60 + rnd() * 230, 0.6 + rnd() * 0.9) + '</g>';
+			s += '<g class="cloud" opacity="' + (t.night ? 0.35 : 0.95) + '" style="animation-duration:' + f0(dur) + 's;animation-delay:' + f0(-rnd() * dur) + 's">' + cloud(0, i < 7 ? 60 + rnd() * 230 : -230 + rnd() * 190, 0.6 + rnd() * 0.9) + '</g>';
 		}
 
 		// Mountains. A range is one broken ridgeline (peaks and passes, roughened by midpoint displacement),

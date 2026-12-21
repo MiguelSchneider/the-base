@@ -243,14 +243,19 @@ var Art = (function () {
 		function topAt(px) { for (var q = 0; q < land.segs.length; q++) if (px >= land.segs[q].x0 * S && px <= land.segs[q].x1 * S) return groundY - land.segs[q].h * S; return null; }
 		s += '<defs><linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + t.sky[0] + '"/><stop offset="1" stop-color="' + t.sky[1] + '"/></linearGradient>' +
 			'<linearGradient id="gSoil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + t.soil[0] + '"/><stop offset="1" stop-color="' + t.soil[1] + '"/></linearGradient></defs>';
+		// On a screen taller than 16:9 the view grows upwards (see fit in game.js): more sky above y = 0
+		s += '<rect x="-60" y="-460" width="1720" height="404" fill="' + t.sky[0] + '"/>';
 		s += '<rect x="-60" y="-60" width="1720" height="1020" fill="url(#gSky)"/>';
+		if (t.night)
+			for (i = 0; i < 35; i++)
+				s += '<circle class="twinkle" style="animation-delay:' + (-rnd() * 4).toFixed(1) + 's" cx="' + (rnd() * 1600).toFixed(0) + '" cy="' + (-rnd() * 300).toFixed(0) + '" r="' + (0.8 + rnd() * 1.6).toFixed(1) + '" fill="#fff"/>';
 		if (t.night)
 			for (i = 0; i < 70; i++)
 				s += '<circle class="twinkle" style="animation-delay:' + (-rnd() * 4).toFixed(1) + 's" cx="' + (rnd() * 1600).toFixed(0) + '" cy="' + (rnd() * 560).toFixed(0) + '" r="' + (0.8 + rnd() * 1.6).toFixed(1) + '" fill="#fff"/>';
 		s += '<circle cx="' + t.sun[0] + '" cy="' + t.sun[1] + '" r="190" fill="url(#gSun)"/><circle cx="' + t.sun[0] + '" cy="' + t.sun[1] + '" r="' + (t.night ? 44 : 58) + '" fill="' + t.sun[2] + '"/>';
 		if (t.night) s += '<circle cx="' + (t.sun[0] - 14) + '" cy="' + (t.sun[1] - 10) + '" r="9" fill="#d9d5b8"/><circle cx="' + (t.sun[0] + 16) + '" cy="' + (t.sun[1] + 12) + '" r="6" fill="#d9d5b8"/>';
-		for (i = 0; i < 6; i++) {
-			var cy = 60 + rnd() * 300, cs = 0.6 + rnd() * 0.9, dur = 90 + rnd() * 120;
+		for (i = 0; i < 9; i++) {
+			var cy = i < 6 ? 60 + rnd() * 300 : -220 + rnd() * 200, cs = 0.6 + rnd() * 0.9, dur = 90 + rnd() * 120;
 			s += '<g class="cloud" style="animation-duration:' + dur.toFixed(0) + 's;animation-delay:' + (-rnd() * dur).toFixed(0) + 's"><g transform="translate(0,' + cy.toFixed(0) + ') scale(' + cs.toFixed(2) + ')" fill="' + t.cloud + '" opacity="' + (t.night ? 0.35 : 0.9) + '">' +
 				'<ellipse cx="0" cy="0" rx="70" ry="24"/><ellipse cx="-34" cy="-16" rx="36" ry="26"/><ellipse cx="18" cy="-24" rx="44" ry="32"/><ellipse cx="58" cy="-8" rx="30" ry="20"/></g></g>';
 		}
