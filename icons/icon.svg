@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3a7c"/><stop offset="1" stop-color="#0e1226"/></linearGradient>
+<radialGradient id="orb"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#9fe3ff"/><stop offset="1" stop-color="#1f7bff"/></radialGradient>
+<pattern id="haz" width="36" height="36" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="36" height="36" fill="#ffca28"/><rect width="18" height="36" fill="#1c2340"/></pattern>
+</defs>
+<rect width="512" height="512" fill="url(#bg)"/>
+<path d="M0,400 L90,250 L150,330 L250,180 L340,320 L410,240 L512,390 V512 H0Z" fill="#3d4f9a" opacity=".55"/>
+<rect x="96" y="96" width="320" height="320" rx="44" fill="#3a4358" stroke="#11162c" stroke-width="14"/>
+<rect x="150" y="104" width="212" height="30" rx="8" fill="url(#haz)"/>
+<rect x="150" y="378" width="212" height="30" rx="8" fill="url(#haz)"/>
+<circle cx="256" cy="256" r="112" fill="#1c2340" stroke="#8d97b8" stroke-width="12"/>
+<circle cx="256" cy="256" r="84" fill="url(#orb)"/>
+<g stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".85"><path d="M256,196 v-22 M256,316 v22 M196,256 h-22 M316,256 h22 M214,214 l-16,-16 M298,298 l16,16 M298,214 l16,-16 M214,298 l-16,16"/></g>
+<circle cx="256" cy="256" r="30" fill="#fff"/>
+</svg>

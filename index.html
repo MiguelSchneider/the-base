@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>The Base</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon.svg">
+<meta name="apple-mobile-web-app-title" content="The Base">
+<meta name="theme-color" content="#0e1226">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+	<svg id="svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+		<defs id="defs"></defs>
+		<g id="cam">
+			<g id="scenery"></g>
+			<g id="decals"></g>
+			<g id="zone"></g>
+			<g id="bodies"></g>
+			<g id="fx"></g>
+			<g id="aim"></g>
+		</g>
+		<rect id="flash" x="0" y="0" width="1600" height="900" fill="#fff" opacity="0" pointer-events="none"/>
+	</svg>
+
+	<div id="hud">
+		<div class="hp hpP"><span class="who">Tu núcleo</span><div class="bar"><i id="hpP"></i></div></div>
+		<div id="title"><b id="levelName"></b><span id="turn"></span></div>
+		<div class="hp hpE"><span class="who">Núcleo enemigo</span><div class="bar"><i id="hpE"></i></div></div>
+		<div id="buttons">
+			<button id="btnPass" class="round" title="Pasar turno">⏭</button>
+			<button id="btnRestart" class="round" title="Volver a construir">↺</button>
+			<button id="btnSound" class="round" title="Sonido">🔊</button>
+			<button id="btnMenu" class="round" title="Niveles">☰</button>
+		</div>
+	</div>
+
+	<div id="palette">
+		<div id="items"></div>
+		<div id="side">
+			<div id="info">Elige una pieza y haz clic en tu zona.</div>
+			<div class="row">
+				<div id="beauty" title="Belleza de tu base: variedad, simetría y piezas bonitas"></div>
+				<button id="btnClear" class="button small grey">Vaciar</button>
+				<button id="btnGo" class="button">¡A la batalla!</button>
+			</div>
+		</div>
+	</div>
+	<div id="card"></div>
+	<div id="tip"></div>
+	<div id="hint"></div>
+	<div id="toast"></div>
+
+	<div id="menu" class="panel">
+		<h1>THE <span>BASE</span></h1>
+		<p class="sub">Construye tu base, protege el núcleo y destruye el del enemigo.</p>
+		<div id="levels"></div>
+		<button id="btnSettings" class="button grey small"></button>
+		<p class="how">🧱 Coloca bloques y armas &nbsp;·&nbsp; 🎯 Arrastra hacia atrás desde un arma y suelta para disparar &nbsp;·&nbsp; 💥 Gana quien revienta el núcleo rival</p>
+	</div>
+
+	<div id="settings" class="panel card">
+		<div class="box">
+			<h2>Ajustes</h2>
+			<div id="setGrid"></div>
+			<div class="row"><button id="setClose" class="button">Hecho</button></div>
+		</div>
+	</div>
+
+	<div id="result" class="panel card">
+		<div class="box">
+			<h2 id="resTitle"></h2>
+			<div id="resStars"></div>
+			<ul id="resLines"></ul>
+			<div class="row">
+				<button id="resMenu" class="button grey">Niveles</button>
+				<button id="resRetry" class="button grey">Reconstruir</button>
+				<button id="resNext" class="button">Siguiente ▶</button>
+			</div>
+		</div>
+	</div>
+</div>
+<div id="rotate"><div><svg viewBox="0 0 120 80" width="160"><rect x="42" y="6" width="36" height="68" rx="6" fill="none" stroke="#5b6694" stroke-width="4"/><rect x="8" y="22" width="104" height="52" rx="7" fill="#1a2040" stroke="#ffca28" stroke-width="4"/><path d="M92,10 a26,26 0 0 1 18,8 l-9,1 m9,-1 l1,-9" fill="none" stroke="#ffca28" stroke-width="3.5" stroke-linecap="round"/></svg><p>Gira la pantalla para jugar</p></div></div>
+<script src="scripts/Box2dWeb-2.1.a.3.min.js"></script>
+<script src="scripts/data.js"></script>
+<script src="scripts/audio.js"></script>
+<script src="scripts/art.js"></script>
+<script src="scripts/art-pro.js"></script>
+<script src="scripts/game.js"></script>
+<script>
+// Keeps a copy of the game for playing without a connection (only over https or on localhost)
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+# CLAUDE.md
+
+## What this is
+
+"The Base": a turn-based artillery game for desktop browsers. The player builds a base of blocks and weapons around a core on a grid, the program generates a random field and an enemy base, and both sides trade shots until a core is destroyed. Static page, plain JavaScript, Box2dWeb physics, everything drawn with SVG. It is a sibling of the game in `../Juego` (Bouncer), whose style (faces on the blocks, synthesised sounds, no build step) it follows. The interface is in Spanish; code and comments in English.
+
+## Running
+
+No build step, no tests. Serve the folder and open `index.html`:
+
+```
+python3 -m http.server 8123 --bind 127.0.0.1
+```
+
+`index.html?unlock` opens every level. `window.Base` exposes the state (`Base.G`) and a few functions (`openLevel`, `startBattle`, `step`, `fire`, `weapons`, `coreOf`) so a battle can be played from the console without drawing (call `Base.step()` in a loop).
+
+## Files
+
+- `scripts/data.js`: `BLOCKS`, `WEAPONS`, `CORE_HP`, `LEVELS` (inventory of the player, budget and aiming error of the enemy, hill height, pieces presented). Balance lives here.
+- `scripts/art.js`: `Art`, all SVG markup (pieces, projectiles, scenery, gradients). Moods and cracks are chosen with classes on the root of a piece (`mood-*`, `d0..d2`), styled in `css/style.css`.
+- `scripts/art-pro.js`: `Art.pro`, a second set of pictures (industrial: steel frames, masonry, crates, a reactor core, mountains). `Art.style` ("pro" or "toon") makes `Art.piece` and `Art.scenery` use one or the other; it keeps the same classes but has no faces, so everything that looks for `.pup` simply finds nothing. The stage gets the class `pro`.
+- `scripts/audio.js`: `Sfx`, Web Audio only.
+- `scripts/game.js`: everything else, in one closure.
+
+## Installing on a tablet, offline
+
+`manifest.webmanifest`, `icons/` and `sw.js` make the page installable on a home screen (full screen, landscape) and playable offline. `sw.js` lists every file of the game in `FILES`: add new files there. It is network-first, so with a connection the latest files are always used. Service workers only run over https or on localhost, so over plain `http://<lan-ip>` the game works but is not kept offline.
+
+## How it works
+
+- Settings are in the Ajustes panel of the menu and live in `localStorage`: `base.mode` (`live` by default, or `turns`), `base.gfx` (`pro` by default, or `toon`), `base.free` (every level open), `base.sound`.
+- Scene is 1600×900 (SVG viewBox), 40 px per Box2D metre, ground at `GROUND` = 19 m. Each base is built on a grid of `ZONE_W`×`ZONE_H` cells starting at x = `ZP` (player) and `ZE` (enemy). A piece is `{kind: block|weapon|core, type, c, r}` (r = 0 on the ground). `#stage` keeps 16:9 and its font-size is 1% of its width, so the HTML over the SVG is sized in em.
+- `openLevel(n, keep)` seeds `rng`, makes the hill (`G.hill`, `hillAt(x)`), the scenery and the enemy base (`genEnemy`), and enters the build phase (pieces drawn statically, no physics). The player's layout is saved per level in `localStorage["base.layout.N"]`; stars in `base.stars.N`.
+- `startBattle()` creates the Box2D world and one body per piece. Phases: `settle` (no damage) → `aim` (player drags back from one weapon: a turn is one shot, and each weapon has `ammo` shots for the whole battle, shown on its badge; when nobody has ammo left it is a tie) → `flight` (until no projectile and nothing moves, or a timeout) → `ai` → `flight` … → `over`.
+- Continuous fire (`liveMode()`, `localStorage["base.mode"] = "live"`, chosen in the menu) replaces the turn phases with one phase `live` (`beginLive`, `liveLogic`): the player fires any weapon whose `cool` has run out (`RELOAD` steps, a quarter of a second: the owner wants to fire in bursts without waiting for the previous shot), the enemy fires every `LEVELS[n].ai.rate` seconds, ammo is multiplied by `AMMO_LIVE`.
+- Damage: knocks in `PostSolve` (impulse above `HIT_MIN`, only if the bodies were moving relative to each other before the step, so resting loads in a stack do not hurt) and explosions (`explode`: falls off with distance, ×0.3 if a ray from the blast to the body hits something else first, which is what makes walls a shelter). Bodies are never destroyed inside callbacks: `hurt` queues them in `G.dead`. Box2D does not wake bodies when their support is removed, hence `wakeAll()`.
+- While aiming, `drawAim` draws the whole flight (the owner asked for full guides: long shots were too hard to judge): it repeats Box2D's integration, ray-casts each stretch against the world and puts a target where the shot will land.
+- A piece wholly off the sides of the screen is destroyed (`step`), so a weapon knocked out of view cannot keep firing.
+- Input is pointer events on `#svg`, one pointer at a time. With a finger (`touch`, set from the last `pointerType`): no hover cards, a tap on a piece removes it, and aiming is relative to where the finger went down (`G.aim.ox/oy`, `TOUCH_PULL`), so the finger need not cover the weapon. Tested with synthetic touch events at iPad size, not on a real iPad.
+- A shot collides with everything, its own base included; it only ignores the weapon that fired it for `grace` steps (`PreSolve`). So a weapon needs a free line of fire.
+- Between the bases stands a neutral construction (`genMiddle`, team `n`, grid at `ZM`): a mound or pyramid of earth, or towers, a wall or a castle of masonry, per `LEVELS[n].mid`. It is made of ordinary blocks and both sides can knock it down. There is no static hill any more (`G.hill` is null, `hillAt` returns 0).
+- `genEnemy` keeps two blocks per weapon to raise a parapet in front of each one.
+- The enemy aims with a ballistic solution over a range of angles (`aiSolve`, `clearPath` rejects paths through the middle construction or its own base; if no weapon has a free path it shoots at the construction, and as a last resort through anything) plus an error that shrinks every turn.
+- CSS transforms override the `transform` attribute, so animated SVG elements (`.sq`, `.ew`, `.orb`…) never carry the attribute; the game moves their parent.
+
+Balance was only checked with simulated battles (a bot firing at the enemy core); it has not been tuned by hand play.
