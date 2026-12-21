@@ -70,7 +70,7 @@ function gauss() { return (Math.random() + Math.random() + Math.random() - 1.5) 
 function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 function kindOf(type) { return type === "core" ? "core" : BLOCKS[type] ? "block" : "weapon"; }
 function sizeOf(p) { return p.kind === "core" ? [2, 2] : p.kind === "block" ? [BLOCKS[p.type].w, BLOCKS[p.type].h] : [1, 1]; }
-function nameOf(type) { return (BLOCKS[type] || WEAPONS[type]).name; }
+function nameOf(type) { return T((BLOCKS[type] || WEAPONS[type]).name); }
 
 // The ground: plateaus (segs, x in metres, h = height above GROUND) with ravines between them (gaps).
 // Each base stands on its own plateau; the construction in the middle, on the rock in the ravine.
@@ -111,19 +111,37 @@ if (localStorage.getItem("base.campaign") !== "2") {
 	Object.keys(localStorage).forEach(function (k) { if (/^base\.(stars|layout)\./.test(k)) localStorage.removeItem(k); });
 	localStorage.setItem("base.campaign", "2");
 }
+// Texts written in index.html carry their Spanish original in data-t (data-t-title for a tooltip and its aria-label)
+function applyLang() {
+	var en = Lang.get() === "en";
+	document.documentElement.lang = Lang.get();
+	document.documentElement.classList.toggle("en", en);
+	Array.prototype.forEach.call(document.querySelectorAll("[data-t]"), function (e) { e.innerHTML = T(e.dataset.t); });
+	Array.prototype.forEach.call(document.querySelectorAll("[data-t-title]"), function (e) { e.title = T(e.dataset.tTitle); e.setAttribute("aria-label", e.title); });
+	Array.prototype.forEach.call($("langPick").children, function (b) { b.classList.toggle("on", b.dataset.lang === Lang.get()); });
+}
+$("langPick").addEventListener("click", function (e) {
+	var b = e.target.closest("button");
+	if (!b || b.dataset.lang === Lang.get()) return;
+	Lang.set(b.dataset.lang);
+	Sfx.click();
+	showMenu();
+	showSettings();
+});
 function showMenu() {
 	applyStyle();
+	applyLang();
 	G.phase = "menu";
 	clearWorld();
 	stage.classList.remove("build");
 	$("result").classList.remove("show");
 	var h = "", dots = "";
 	LEVELS.forEach(function (L, i) {
-		if (i % PER_PAGE === 0) { h += (i ? '</div>' : '') + '<div class="page">'; dots += '<button data-p="' + i / PER_PAGE + '" aria-label="Página ' + (i / PER_PAGE + 1) + '"></button>'; }
+		if (i % PER_PAGE === 0) { h += (i ? '</div>' : '') + '<div class="page">'; dots += '<button data-p="' + i / PER_PAGE + '" aria-label="' + T("Página {0}", i / PER_PAGE + 1) + '"></button>'; }
 		var open = freeMode() || i === 0 || getStars(i - 1) > 0, st = getStars(i), icons = "";
 		L.news.forEach(function (t) { icons += Art.icon(kindOf(t), t, "p"); });
-		h += '<button class="level' + (open ? "" : " locked") + '" data-n="' + i + '"><span class="num">Nivel ' + (i + 1) + '</span>' +
-			'<span class="nm">' + L.name + '</span><span class="icons">' + icons + '</span>' +
+		h += '<button class="level' + (open ? "" : " locked") + '" data-n="' + i + '"><span class="num">' + T("Nivel {0}", i + 1) + '</span>' +
+			'<span class="nm">' + T(L.name) + '</span><span class="icons">' + icons + '</span>' +
 			'<span class="st"><i class="' + (st > 0 ? "on" : "") + '">⭐</i><i class="' + (st > 1 ? "on" : "") + '">⭐</i><i class="' + (st > 2 ? "on" : "") + '">⭐</i></span></button>';
 	});
 	$("track").innerHTML = h + '</div>';
@@ -132,7 +150,7 @@ function showMenu() {
 	var at = typeof G.level === "number" ? G.level : 0;
 	if (typeof G.level !== "number") while (at < LEVELS.length - 1 && getStars(at) > 0) at++;
 	setPage(Math.floor(at / PER_PAGE), true);
-	$("btnSettings").textContent = "⚙ Ajustes · " + diff().name + " · " + (liveMode() ? "Fuego continuo" : "Por turnos") + " · " + (proMode() ? "Gráficos industriales" : "Gráficos de dibujos");
+	$("btnSettings").textContent = "⚙ " + T("Ajustes") + " · " + T(diff().name) + " · " + T(liveMode() ? "Fuego continuo" : "Por turnos") + " · " + T(proMode() ? "Gráficos industriales" : "Gráficos de dibujos");
 	$("menu").classList.add("show");
 }
 // The levels come in pages: arrows, dots, the arrow keys, or a swipe over the cards
@@ -261,8 +279,8 @@ function settingArt(key, val) {
 function showSettings() {
 	var cur = { "base.diff": DIFFS[localStorage.getItem("base.diff")] ? localStorage.getItem("base.diff") : "normal", "base.mode": liveMode() ? "live" : "turns", "base.gfx": proMode() ? "pro" : "toon", "base.free": freeMode() ? "on" : "off", "base.sound": Sfx.isOn() ? "on" : "off" };
 	$("setGrid").innerHTML = SETTINGS.map(function (g) {
-		return '<div class="set' + (g.wide ? " wide" : "") + '"><span>' + g.label + '</span><div class="seg" data-key="' + g.key + '">' + g.opts.map(function (o) {
-			return '<button data-val="' + o[0] + '"' + (cur[g.key] === o[0] ? ' class="on"' : '') + '>' + settingArt(g.key, o[0]) + '<b>' + o[1] + '</b><small>' + o[2] + '</small></button>';
+		return '<div class="set' + (g.wide ? " wide" : "") + '"><span>' + T(g.label) + '</span><div class="seg" data-key="' + g.key + '">' + g.opts.map(function (o) {
+			return '<button data-val="' + o[0] + '"' + (cur[g.key] === o[0] ? ' class="on"' : '') + '>' + settingArt(g.key, o[0]) + '<b>' + T(o[1]) + '</b><small>' + T(o[2]) + '</small></button>';
 		}).join("") + '</div></div>';
 	}).join("");
 	$("settings").classList.add("show");
@@ -307,15 +325,15 @@ function openLevel(n, keep) {
 	$("menu").classList.remove("show");
 	$("result").classList.remove("show");
 	stage.classList.add("build");
-	$("levelName").textContent = "Nivel " + (n + 1) + " · " + L.name;
-	$("turn").textContent = "Construye tu base";
+	$("levelName").textContent = T("Nivel {0}", n + 1) + " · " + T(L.name);
+	$("turn").textContent = T("Construye tu base");
 	$("hpP").style.width = $("hpE").style.width = "100%";
 	drawZone();
 	renderPalette();
 	drawBuild();
 	var msg = [];
-	if (G.from !== null) msg.push("Tu base del nivel " + (G.from + 1) + (G.lost ? " (" + G.lost + (G.lost > 1 ? " piezas no están" : " pieza no está") + " en este)" : ""));
-	if (L.news.length) msg.push("Nuevo: " + L.news.map(nameOf).join(" y "));
+	if (G.from !== null) msg.push(T(G.lost > 1 ? "Tu base del nivel {0} ({1} piezas no están en este)" : G.lost ? "Tu base del nivel {0} (1 pieza no está en este)" : "Tu base del nivel {0}", G.from + 1, G.lost));
+	if (L.news.length) msg.push(T("Nuevo: {0}", L.news.map(nameOf).join(T(" y "))));
 	if (!keep && msg.length) toast(msg.join(" · "), true);
 }
 
@@ -524,9 +542,9 @@ function drawZone() {
 	s += '<rect class="area" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10"/>';
 	for (var c = 1; c < ZONE_W; c++) for (var r = 1; r < ZONE_H; r++)
 		s += '<circle class="dot" cx="' + (x + c * S) + '" cy="' + (y + r * S) + '" r="1.6"/>';
-	s += '<text x="' + (x + w / 2) + '" y="' + (y - 12) + '">TU ZONA</text>';
+	s += '<text x="' + (x + w / 2) + '" y="' + (y - 12) + '">' + T("TU ZONA") + '</text>';
 	s += '<rect class="enemyArea" x="' + ZE * S + '" y="' + ye + '" width="' + w + '" height="' + h + '" rx="10"/>';
-	s += '<text x="' + (ZE * S + w / 2) + '" y="' + (ye - 12) + '">BASE ENEMIGA</text><g id="ghost"></g>';
+	s += '<text x="' + (ZE * S + w / 2) + '" y="' + (ye - 12) + '">' + T("BASE ENEMIGA") + '</text><g id="ghost"></g>';
 	layers.zone.innerHTML = s;
 }
 
@@ -541,7 +559,7 @@ function drawBuild() {
 	});
 	G.enemy.forEach(function (p) { layers.bodies.appendChild(staticPiece(p, "e", ZE)); });
 	G.middle.forEach(function (p) { layers.bodies.appendChild(staticPiece(p, "n", G.land.mx)); });
-	var b = computeBeauty(G.pieces), f = "Belleza ";
+	var b = computeBeauty(G.pieces), f = T("Belleza") + " ";
 	for (var i = 0; i < 3; i++) f += '<span class="f' + (b.flowers > i ? " on" : "") + '">🌸</span>';
 	$("beauty").innerHTML = f;
 	Array.prototype.forEach.call(document.querySelectorAll(".item"), function (it) {
@@ -572,7 +590,7 @@ window.addEventListener("pointerdown", function (e) {
 
 function setInfo(t) {
 	var d = t && (BLOCKS[t] || WEAPONS[t]);
-	$("info").innerHTML = d ? "<b>" + d.name + "</b> · " + d.desc + (d.ammo ? " <b>" + d.ammo + " disparos.</b>" : "") : (touch ? "Toca: colocar · Arrastra: mover · Toca una pieza: quitar." : "Clic: colocar · Arrastra: mover · Clic derecho: quitar.") + " Las piezas que parpadean no tienen apoyo y caerán.";
+	$("info").innerHTML = d ? "<b>" + T(d.name) + "</b> · " + T(d.desc) + (d.ammo ? " <b>" + T("{0} disparos.", d.ammo) + "</b>" : "") : T(touch ? "Toca: colocar · Arrastra: mover · Toca una pieza: quitar." : "Clic: colocar · Arrastra: mover · Clic derecho: quitar.") + " " + T("Las piezas que parpadean no tienen apoyo y caerán.");
 }
 $("items").addEventListener("click", function (e) {
 	var it = e.target.closest(".item");
@@ -591,39 +609,41 @@ $("items").addEventListener("mouseleave", function () { setInfo(G.sel); $("card"
 // What a direct missile takes from a piece (the yardstick of the cards)
 var MISSILE_HIT = 49;
 function stat(label, value, max, text, cls) {
-	return '<div class="stat ' + (cls || "") + '"><span>' + label + '</span><span class="b"><i style="width:' + Math.max(3, Math.min(100, value / max * 100)) + '%"></i></span><span class="v">' + text + '</span></div>';
+	return '<div class="stat ' + (cls || "") + '"><span>' + T(label) + '</span><span class="b"><i style="width:' + Math.max(3, Math.min(100, value / max * 100)) + '%"></i></span><span class="v">' + text + '</span></div>';
 }
-function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+function plural(n, one, many) { return n + " " + T(n === 1 ? one : many); }
 function cardHtml(t) {
-	var B = BLOCKS[t], W = WEAPONS[t], d = B || W, h = '<div class="head">' + Art.icon(kindOf(t), t, "p") + '<div><h3>' + d.name + '</h3><div class="d">' + d.desc + '</div></div></div>', note = "";
+	var B = BLOCKS[t], W = WEAPONS[t], d = B || W, h = '<div class="head">' + Art.icon(kindOf(t), t, "p") + '<div><h3>' + T(d.name) + '</h3><div class="d">' + T(d.desc) + '</div></div></div>', note = "";
 	if (B) {
 		var mass = B.density * B.w * B.h, hits = Math.ceil(B.hp / (MISSILE_HIT * (B.blast || 1)));
-		h += stat("Resistencia", B.hp, 230, B.hp + " PV") +
-			stat("Peso", mass, 4, mass < 1 ? "ligero" : mass < 2 ? "medio" : mass < 3 ? "pesado" : "muy pesado") +
-			stat("Rebote", B.bounce, 0.7, B.bounce > 0.3 ? "mucho" : "casi nada") +
+		h += stat("Resistencia", B.hp, 230, B.hp + " " + T("PV")) +
+			stat("Peso", mass, 4, T(mass < 1 ? "ligero" : mass < 2 ? "medio" : mass < 3 ? "pesado" : "muy pesado")) +
+			stat("Rebote", B.bounce, 0.7, T(B.bounce > 0.3 ? "mucho" : "casi nada")) +
 			stat("Belleza", B.beauty, 6, "🌸 " + B.beauty, "pink");
-		note = (B.charges ? "Los " + B.charges + " primeros impactos no le hacen nada, por fuertes que sean. Después, aguanta" : "Aguanta") + " <b>" + plural(hits, "misil directo", "misiles directos") + "</b>." +
-			(B.burn ? " Arde con el lanzallamas." : "") + (B.clear ? " El láser pasa a través sin dañarlo." : "") +
-			(B.spring ? " Devuelve balas, misiles y bombas; las explosiones cercanas sí lo dañan." : "") +
-			(B.boom ? " Al romperse explota con un radio de " + B.boom.radius + " celdas." : "") +
-			(B.repair ? " Repara " + B.repair.hp + " PV cada vez, a " + B.repair.radius + " celdas a la redonda (al núcleo, la mitad)." : "") +
-			(B.blast ? " Las explosiones solo le hacen el " + Math.round(B.blast * 100) + "% del daño." : "") +
-			(mass >= 2 ? " Si cae sobre otra pieza, la aplasta." : "") +
-			(B.w > 1 ? " Ocupa " + B.w + " celdas: necesita apoyo debajo." : "");
+		var also = function (on, text, a, b) { return on ? " " + T(text, a, b) : ""; };
+		note = (B.charges ? T("Los {0} primeros impactos no le hacen nada, por fuertes que sean. Después, aguanta", B.charges) : T("Aguanta")) + " <b>" + plural(hits, "misil directo", "misiles directos") + "</b>." +
+			also(B.burn, "Arde con el lanzallamas.") + also(B.clear, "El láser pasa a través sin dañarlo.") +
+			also(B.spring, "Devuelve balas, misiles y bombas; las explosiones cercanas sí lo dañan.") +
+			also(B.boom, "Al romperse explota con un radio de {0} celdas.", B.boom && B.boom.radius) +
+			also(B.repair, "Repara {0} PV cada vez, a {1} celdas a la redonda (al núcleo, la mitad).", B.repair && B.repair.hp, B.repair && B.repair.radius) +
+			also(B.blast, "Las explosiones solo le hacen el {0}% del daño.", Math.round(B.blast * 100)) +
+			also(mass >= 2, "Si cae sobre otra pieza, la aplasta.") +
+			also(B.w > 1, "Ocupa {0} celdas: necesita apoyo debajo.", B.w);
 	} else {
 		var n = W.split || (W.burst ? W.burst.bomblets : W.pierce ? W.pierce.n : 1), dmg = W.blast ? W.blast.dmg : W.laser ? W.laser.dmg : W.pierce ? W.pierce.dmg : W.burst ? WEAPONS.cluster.blast.dmg : W.fire ? 55 : 45;
 		h += stat("Munición", W.ammo, 8, plural(ammoOf(t), "disparo", "disparos"), "red") +
-			stat("Daño", dmg * n, 96, (n > 1 ? n + " × " : "") + dmg + " PV", "red") +
-			stat("Explosión", W.blast ? W.blast.radius : 0, 3.8, W.blast ? W.blast.radius + " celdas" : "no explota", "red") +
-			stat("Alcance", W.speed, 27, W.speed >= 26 ? "largo" : "medio", "red") +
-			stat("Resistencia", W.hp, 230, W.hp + " PV");
-		note = W.laser ? "No hace falta fuerza: solo apuntar. Se detiene en el primer bloque que no sea de cristal, y no pasa por encima de nada."
+			stat("Daño", dmg * n, 96, (n > 1 ? n + " × " : "") + dmg + " " + T("PV"), "red") +
+			stat("Explosión", W.blast ? W.blast.radius : 0, 3.8, W.blast ? W.blast.radius + " " + T("celdas") : T("no explota"), "red") +
+			stat("Alcance", W.speed, 27, T(W.speed >= 26 ? "largo" : "medio"), "red") +
+			stat("Resistencia", W.hp, 230, W.hp + " " + T("PV"));
+		note = T(W.laser ? "No hace falta fuerza: solo apuntar. Se detiene en el primer bloque que no sea de cristal, y no pasa por encima de nada."
 			: W.pierce ? "Atraviesa cada bloque haciéndole daño y sigue. Después del tercero es una bala normal."
 			: W.burst ? "Rebota en lo que toque; al tercer golpe estalla y lanza cuatro bombas alrededor."
 			: W.fire ? "Prende la madera, las vigas y las banderas: arden unos 5 segundos y contagian a las de al lado. A lo demás le hace poco."
-			: W.blast ? "El daño es máximo en el centro y baja con la distancia. Un muro delante lo deja en el 30%." + (W.split ? " Las tres bombas caen separadas: ideal contra techos." : "")
-			: "Daña por el golpe: cuanto más rápida llega la bala, más daño. Puede atravesar varios bloques flojos.";
-		note += " Si la destruyen, explota. <b>Tus disparos chocan con tus propias piezas</b>: deja libre la salida del cañón.";
+			: W.blast ? "El daño es máximo en el centro y baja con la distancia. Un muro delante lo deja en el 30%."
+			: "Daña por el golpe: cuanto más rápida llega la bala, más daño. Puede atravesar varios bloques flojos.");
+		if (W.split) note += " " + T("Las tres bombas caen separadas: ideal contra techos.");
+		note += " " + T("Si la destruyen, explota. <b>Tus disparos chocan con tus propias piezas</b>: deja libre la salida del cañón.");
 	}
 	return h + '<div class="note">' + note + '</div>';
 }
@@ -643,8 +663,8 @@ function showTip(pt) {
 			if (Math.abs(p.x - pt.x / S) < d.w / 2 && Math.abs(p.y - pt.y / S) < d.h / 2) best = b;
 		});
 	if (!best) { tip.classList.remove("show"); return; }
-	var d = best.GetUserData(), p = best.GetPosition(), name = d.kind === "core" ? "Núcleo" : nameOf(d.type);
-	tip.innerHTML = name + " · " + Math.max(0, Math.ceil(d.hp)) + "/" + d.maxhp + " PV" + (d.kind === "weapon" ? " · " + plural(d.ammo, "disparo", "disparos") : "") +
+	var d = best.GetUserData(), p = best.GetPosition(), name = d.kind === "core" ? T("Núcleo") : nameOf(d.type);
+	tip.innerHTML = name + " · " + Math.max(0, Math.ceil(d.hp)) + "/" + d.maxhp + " " + T("PV") + (d.kind === "weapon" ? " · " + plural(d.ammo, "disparo", "disparos") : "") +
 		'<div class="b"><i style="width:' + Math.max(0, d.hp / d.maxhp * 100) + '%"></i></div>';
 	tip.style.left = p.x * S / 16 + "%";
 	tip.style.top = (p.y - d.h / 2) * S / 9 + "%";
@@ -686,7 +706,7 @@ function buildDown(e, pt) {
 	var cell = cellAt(pt), p = pieceAt(cell.c, cell.r);
 	if (p) G.drag = { p: p, dc: cell.c - p.c, dr: cell.r - p.r, moved: false, c: p.c, r: p.r, tap: touch };
 	else if (G.sel) {
-		if (remaining(G.sel) <= 0) { Sfx.nope(); toast("No te quedan piezas de " + nameOf(G.sel), true); return; }
+		if (remaining(G.sel) <= 0) { Sfx.nope(); toast(T("No te quedan piezas de {0}", nameOf(G.sel)), true); return; }
 		G.paint = true; tryPlace(cell);
 	}
 }
@@ -765,7 +785,7 @@ svg.addEventListener("contextmenu", function (e) {
 
 function startBattle() {
 	if (G.phase !== "build") return;
-	if (!G.pieces.some(function (p) { return p.kind === "weapon"; })) { Sfx.nope(); toast("¡Coloca al menos un arma!", true); return; }
+	if (!G.pieces.some(function (p) { return p.kind === "weapon"; })) { Sfx.nope(); toast(T("¡Coloca al menos un arma!"), true); return; }
 	saveLayout();
 	G.beauty = computeBeauty(G.pieces);
 	stage.classList.remove("build");
@@ -775,7 +795,7 @@ function startBattle() {
 	G.enemy.forEach(function (p) { spawnPiece(p, "e", ZE); });
 	G.middle.forEach(function (p) { spawnPiece(p, "n", G.land.mx); });
 	G.phase = "settle"; G.pt = 0; G.armed = false; G.over = null; G.turnNo = 0;
-	$("turn").textContent = "¡Preparados!";
+	$("turn").textContent = T("¡Preparados!");
 	$("hint").textContent = "";
 	Sfx.turn();
 }
@@ -899,7 +919,7 @@ function hurt(b, dmg) {
 		if (d.charges > 0 && dmg >= 4) {
 			d.charges--; d.shT = G.t;
 			sparks(sp.x, sp.y, 12, "#7fe9ff", 6);
-			pop(sp.x * S, sp.y * S - 26, d.charges ? "⚡ " + d.charges : "⚡ agotado", "say");
+			pop(sp.x * S, sp.y * S - 26, d.charges ? "⚡ " + d.charges : "⚡ " + T("agotado"), "say");
 			Sfx.split(); squash(d, 1.2); setLook(d);
 			return 0;
 		}
@@ -912,7 +932,7 @@ function hurt(b, dmg) {
 	if (dmg >= 5 && G.t - (d.popT || -99) > 18) {
 		d.popT = G.t;
 		pop(p.x * S, p.y * S - d.h * 20 - 6, "-" + Math.round(dmg));
-		if (dmg > 18 && Math.random() < 0.3) pop(p.x * S, p.y * S - d.h * 20 - 30, pick(OUCH), "say");
+		if (dmg > 18 && Math.random() < 0.3) pop(p.x * S, p.y * S - d.h * 20 - 30, T(pick(OUCH)), "say");
 	}
 	d.stage = d.hp < d.maxhp * 0.34 ? 2 : d.hp < d.maxhp * 0.67 ? 1 : 0;
 	if (d.kind === "core") updateHud();
@@ -942,7 +962,7 @@ function explode(x, y, bl, team) {
 	// Somebody laughs at a shot that hurt nobody
 	if (team && sum < 1 && !G.over && Math.random() < 0.6) {
 		var others = G.bodies.filter(function (b) { var d = b.GetUserData(); return d.team !== team && d.pup; });
-		if (others.length) { var o = pick(others).GetPosition(); pop(o.x * S, o.y * S - 34, pick(LAUGH), "say"); }
+		if (others.length) { var o = pick(others).GetPosition(); pop(o.x * S, o.y * S - 34, T(pick(LAUGH)), "say"); }
 	}
 }
 
@@ -961,13 +981,13 @@ function destroy(b) {
 	else if (BLOCKS[d.type] && BLOCKS[d.type].boom) explode(x, y, BLOCKS[d.type].boom);
 	else if (Math.random() < 0.25 && !G.over) {
 		var mates = G.bodies.filter(function (o) { var od = o.GetUserData(); return od.team === d.team && od.pup; });
-		if (mates.length) { var m = pick(mates).GetPosition(); pop(m.x * S, m.y * S - 34, pick(CRY), "say"); }
+		if (mates.length) { var m = pick(mates).GetPosition(); pop(m.x * S, m.y * S - 34, T(pick(CRY)), "say"); }
 	}
 }
 
 function coreLost(team, x, y) {
 	explode(x, y, { radius: 5, dmg: 70, push: 30 });
-	pop(x * S, y * S - 60, "¡BUUUM!", "big");
+	pop(x * S, y * S - 60, T("¡BUUUM!"), "big");
 	flash(0.9);
 	G.shake = 40;
 	if (G.over) return;
@@ -1061,7 +1081,7 @@ function boomFx(x, y, R) {
 	sparks(x, y, Math.round(8 + R * 5), Math.random() < 0.5 ? "#ffd54f" : "#ff8a3d", 6 + R * 3);
 	G.shake = Math.max(G.shake, R * 5);
 	Sfx.boom(Math.min(1, R / 4));
-	if (R >= 3.5) { pop(px, py - 40, "¡BUM!", "big"); flash(0.5); }
+	if (R >= 3.5) { pop(px, py - 40, T("¡BUM!"), "big"); flash(0.5); }
 	// A scorch mark where it went off near the ground
 	var gy = groundAt(x);
 	if (Math.abs(y - gy) < 1.3 && layers.decals.childNodes.length < 40)
@@ -1264,7 +1284,7 @@ function fire(b, vx, vy) {
 		d.ready = false; d.cool = RELOAD;
 		if (d.team === "p") {
 			d.heat += HEAT_SHOT * diff().heat;
-			if (d.heat >= 1) { d.heat = 1; d.hot = true; pop(p.x * S, p.y * S - 40, "¡Sobrecalentada!", "say"); Sfx.nope(); }
+			if (d.heat >= 1) { d.heat = 1; d.hot = true; pop(p.x * S, p.y * S - 40, T("¡Sobrecalentada!"), "say"); Sfx.nope(); }
 		}
 	} else G.bodies.forEach(function (o) { o.GetUserData().ready = false; });
 	setLook(d);
@@ -1410,20 +1430,20 @@ function beginTurn(team, second) {
 	var ws = weapons(team, true);
 	if (!ws.length) {
 		if (second) return tie();
-		toast(team === "p" ? "¡No te queda munición!" : "¡El enemigo no tiene munición!", true);
+		toast(T(team === "p" ? "¡No te queda munición!" : "¡El enemigo no tiene munición!"), true);
 		return beginTurn(team === "p" ? "e" : "p", true);
 	}
 	if (team === "p") {
 		G.turnNo++;
 		ws.forEach(function (b) { b.GetUserData().ready = true; });
-		toast("¡Tu turno!"); Sfx.turn();
-		$("turn").textContent = "Tu turno";
-		$("hint").textContent = "Elige un arma: arrastra hacia atrás desde ella y suelta para disparar. Un disparo por turno.";
+		toast(T("¡Tu turno!")); Sfx.turn();
+		$("turn").textContent = T("Tu turno");
+		$("hint").textContent = T("Elige un arma: arrastra hacia atrás desde ella y suelta para disparar. Un disparo por turno.");
 		G.phase = "aim";
 	} else {
 		if (!aiPick(ws)) return;
-		toast("Turno enemigo"); Sfx.enemy();
-		$("turn").textContent = "Turno enemigo";
+		toast(T("Turno enemigo")); Sfx.enemy();
+		$("turn").textContent = T("Turno enemigo");
 		$("hint").textContent = "";
 		G.phase = "ai"; G.pt = 0;
 	}
@@ -1442,9 +1462,9 @@ function beginLive() {
 	G.phase = "live"; G.q = 0;
 	G.aiT = Math.round(LEVELS[G.level].ai.rate * diff().rate * 30);
 	weapons("p", true).forEach(function (b) { b.GetUserData().ready = true; });
-	toast("¡Fuego!"); Sfx.turn();
-	$("turn").textContent = "Fuego continuo";
-	$("hint").textContent = "Arrastra hacia atrás desde cualquier arma y suelta. Puedes disparar a ráfagas, pero el arma se calienta: si llega al rojo, toca esperar.";
+	toast(T("¡Fuego!")); Sfx.turn();
+	$("turn").textContent = T("Fuego continuo");
+	$("hint").textContent = T("Arrastra hacia atrás desde cualquier arma y suelta. Puedes disparar a ráfagas, pero el arma se calienta: si llega al rojo, toca esperar.");
 }
 function liveLogic() {
 	G.bodies.forEach(function (b) {
@@ -1519,15 +1539,15 @@ function showResult() {
 	var healthy = win && frac >= 0.5, pretty = win && G.beauty.flowers >= 2, stars = win ? 1 + healthy + pretty : 0, lines = "", s = "", i;
 	if (win) {
 		if (stars > getStars(G.level)) localStorage.setItem("base.stars." + G.level, stars);
-		lines = "<li>⭐ Núcleo enemigo destruido</li><li>" + (healthy ? "⭐" : "✖") + " Tu núcleo conserva el " + Math.round(frac * 100) + "% (hace falta el 50%)</li>" +
-			"<li>" + (pretty ? "⭐" : "✖") + " Base bonita: " + "🌸".repeat(G.beauty.flowers) + (G.beauty.flowers ? "" : "ninguna flor") + " (hacen falta 2 flores)</li>";
+		lines = "<li>⭐ " + T("Núcleo enemigo destruido") + "</li><li>" + (healthy ? "⭐" : "✖") + " " + T("Tu núcleo conserva el {0}% (hace falta el 50%)", Math.round(frac * 100)) + "</li>" +
+			"<li>" + (pretty ? "⭐" : "✖") + " " + T("Base bonita: {0} (hacen falta 2 flores)", G.beauty.flowers ? "🌸".repeat(G.beauty.flowers) : T("ninguna flor")) + "</li>";
 		Sfx.win();
 	} else {
-		lines = G.over === "tie" ? "<li>Nadie tiene munición ya. Reconstruye y vuelve a intentarlo.</li>" : "<li>Han destruido tu núcleo.</li><li>Prueba con más muros, o un techo sobre el núcleo.</li>";
+		lines = G.over === "tie" ? "<li>" + T("Nadie tiene munición ya. Reconstruye y vuelve a intentarlo.") + "</li>" : "<li>" + T("Han destruido tu núcleo.") + "</li><li>" + T("Prueba con más muros, o un techo sobre el núcleo.") + "</li>";
 		Sfx.lose();
 	}
 	for (i = 0; i < 3; i++) s += '<i class="' + (stars > i ? "on" : "") + '" style="animation-delay:' + (0.3 + i * 0.25) + 's">⭐</i>';
-	$("resTitle").textContent = win ? "¡Victoria!" : G.over === "tie" ? "¡Empate!" : "Derrota";
+	$("resTitle").textContent = T(win ? "¡Victoria!" : G.over === "tie" ? "¡Empate!" : "Derrota");
 	$("resStars").innerHTML = s;
 	$("resLines").innerHTML = lines;
 	$("resNext").style.display = win && G.level + 1 < LEVELS.length ? "" : "none";

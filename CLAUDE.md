@@ -2,7 +2,7 @@
 
 ## What this is
 
-"The Base": a turn-based artillery game for desktop browsers. The player builds a base of blocks and weapons around a core on a grid, the program generates a random field and an enemy base, and both sides trade shots until a core is destroyed. Static page, plain JavaScript, Box2dWeb physics, everything drawn with SVG. It is a sibling of the game in `../Juego` (Bouncer), whose style (faces on the blocks, synthesised sounds, no build step) it follows. The interface is in Spanish; code and comments in English.
+"The Base": a turn-based artillery game for desktop browsers. The player builds a base of blocks and weapons around a core on a grid, the program generates a random field and an enemy base, and both sides trade shots until a core is destroyed. Static page, plain JavaScript, Box2dWeb physics, everything drawn with SVG. It is a sibling of the game in `../Juego` (Bouncer), whose style (faces on the blocks, synthesised sounds, no build step) it follows. The interface is in Spanish and English (see `scripts/i18n.js`); code and comments in English.
 
 ## Running
 
@@ -19,6 +19,7 @@ python3 -m http.server 8123 --bind 127.0.0.1
 - `scripts/data.js`: `BLOCKS`, `WEAPONS`, `CORE_HP`, `LEVELS` (20 levels: inventory of the player, budget of the enemy, middle construction, land, pieces presented; levels 1 to 17 present one new piece each, and no level gives more than 14 kinds of piece because the palette does not fit more), `DIFFS`. The enemy's `err` and `rate` are not written per level: a loop under `LEVELS` spreads them evenly from the first to the last. Balance lives here.
 - `scripts/art.js`: `Art`, all SVG markup (pieces, projectiles, scenery, gradients). Moods and cracks are chosen with classes on the root of a piece (`mood-*`, `d0..d2`), styled in `css/style.css`.
 - `scripts/art-pro.js`: `Art.pro`, a second set of pictures (industrial: steel frames, masonry, crates, a reactor core, mountains). `Art.style` ("pro" or "toon") makes `Art.piece` and `Art.scenery` use one or the other; it keeps the same classes but has no faces, so everything that looks for `.pup` simply finds nothing. The stage gets the class `pro`.
+- `scripts/i18n.js`: `Lang` and `T(text, ...)`. The game is written in Spanish and `T` looks the Spanish text up in `Lang.EN` (a text missing there stays in Spanish), so a new text needs `T("...")` where it is shown and a line in `EN`. Texts in `index.html` carry `data-t` / `data-t-title` and are filled by `applyLang()`. Names and descriptions in `data.js` stay in Spanish and are translated where they are shown. Language: `localStorage["base.lang"]`, else Spanish if the browser is in Spanish and English otherwise; the picker is at the top of Ajustes.
 - `scripts/audio.js`: `Sfx`, Web Audio only.
 - `scripts/game.js`: everything else, in one closure.
 

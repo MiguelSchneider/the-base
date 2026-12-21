@@ -30,25 +30,25 @@
 	</svg>
 
 	<div id="hud">
-		<div class="hp hpP"><span class="who">Tu núcleo</span><div class="bar"><i id="hpP"></i></div></div>
+		<div class="hp hpP"><span class="who" data-t="Tu núcleo">Tu núcleo</span><div class="bar"><i id="hpP"></i></div></div>
 		<div id="title"><b id="levelName"></b><span id="turn"></span></div>
-		<div class="hp hpE"><span class="who">Núcleo enemigo</span><div class="bar"><i id="hpE"></i></div></div>
+		<div class="hp hpE"><span class="who" data-t="Núcleo enemigo">Núcleo enemigo</span><div class="bar"><i id="hpE"></i></div></div>
 		<div id="buttons">
-			<button id="btnPass" class="round" title="Pasar turno" aria-label="Pasar turno"><svg viewBox="0 0 24 24"><path class="f" d="M4.5,6 L12,12 L4.5,18z M12,6 L19.5,12 L12,18z"/><path d="M20,6 V18"/></svg></button>
-			<button id="btnRestart" class="round" title="Volver a construir" aria-label="Volver a construir"><svg viewBox="0 0 24 24"><path d="M5.6,8.2 A7.5,7.5 0 1 1 4.5,12"/><path class="f" d="M3,3.8 L9.6,8.6 L3.6,11.2z"/></svg></button>
-			<button id="btnSound" class="round" title="Sonido" aria-label="Sonido"><svg viewBox="0 0 24 24"><path class="f" d="M3.5,9.5 H7.5 L12.5,5.2 V18.8 L7.5,14.5 H3.5z"/><path class="on" d="M15.6,9 a4.2,4.2 0 0 1 0,6 M18,6.2 a8,8 0 0 1 0,11.6"/><path class="off" d="M16,9.2 l5,5.6 M21,9.2 l-5,5.6"/></svg></button>
-			<button id="btnMenu" class="round" title="Niveles" aria-label="Niveles"><svg viewBox="0 0 24 24"><g class="f"><rect x="4" y="4" width="6.6" height="6.6" rx="1.6"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="1.6"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="1.6"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="1.6"/></g></svg></button>
+			<button id="btnPass" class="round" data-t-title="Pasar turno"><svg viewBox="0 0 24 24"><path class="f" d="M4.5,6 L12,12 L4.5,18z M12,6 L19.5,12 L12,18z"/><path d="M20,6 V18"/></svg></button>
+			<button id="btnRestart" class="round" data-t-title="Volver a construir"><svg viewBox="0 0 24 24"><path d="M5.6,8.2 A7.5,7.5 0 1 1 4.5,12"/><path class="f" d="M3,3.8 L9.6,8.6 L3.6,11.2z"/></svg></button>
+			<button id="btnSound" class="round" data-t-title="Sonido"><svg viewBox="0 0 24 24"><path class="f" d="M3.5,9.5 H7.5 L12.5,5.2 V18.8 L7.5,14.5 H3.5z"/><path class="on" d="M15.6,9 a4.2,4.2 0 0 1 0,6 M18,6.2 a8,8 0 0 1 0,11.6"/><path class="off" d="M16,9.2 l5,5.6 M21,9.2 l-5,5.6"/></svg></button>
+			<button id="btnMenu" class="round" data-t-title="Niveles"><svg viewBox="0 0 24 24"><g class="f"><rect x="4" y="4" width="6.6" height="6.6" rx="1.6"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="1.6"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="1.6"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="1.6"/></g></svg></button>
 		</div>
 	</div>
 
 	<div id="palette">
 		<div id="items"></div>
 		<div id="side">
-			<div id="info">Elige una pieza y haz clic en tu zona.</div>
+			<div id="info" data-t="Elige una pieza y haz clic en tu zona.">Elige una pieza y haz clic en tu zona.</div>
 			<div class="row">
-				<div id="beauty" title="Belleza de tu base: variedad, simetría y piezas bonitas"></div>
-				<button id="btnClear" class="button small grey">Vaciar</button>
-				<button id="btnGo" class="button">¡A la batalla!</button>
+				<div id="beauty" data-t-title="Belleza de tu base: variedad, simetría y piezas bonitas"></div>
+				<button id="btnClear" class="button small grey" data-t="Vaciar">Vaciar</button>
+				<button id="btnGo" class="button" data-t="¡A la batalla!">¡A la batalla!</button>
 			</div>
 		</div>
 	</div>
@@ -59,22 +59,23 @@
 
 	<div id="menu" class="panel">
 		<h1>THE <span>BASE</span></h1>
-		<p class="sub">Construye tu base, protege el núcleo y destruye el del enemigo.</p>
+		<p class="sub" data-t="Construye tu base, protege el núcleo y destruye el del enemigo.">Construye tu base, protege el núcleo y destruye el del enemigo.</p>
 		<div id="levelNav">
-			<button id="pgPrev" class="pg" aria-label="Página anterior"><svg viewBox="0 0 24 24"><path d="M15,4 L7,12 L15,20"/></svg></button>
+			<button id="pgPrev" class="pg" data-t-title="Página anterior"><svg viewBox="0 0 24 24"><path d="M15,4 L7,12 L15,20"/></svg></button>
 			<div id="levels"><div id="track"></div></div>
-			<button id="pgNext" class="pg" aria-label="Página siguiente"><svg viewBox="0 0 24 24"><path d="M9,4 L17,12 L9,20"/></svg></button>
+			<button id="pgNext" class="pg" data-t-title="Página siguiente"><svg viewBox="0 0 24 24"><path d="M9,4 L17,12 L9,20"/></svg></button>
 		</div>
 		<div id="dots"></div>
 		<button id="btnSettings" class="button grey small"></button>
-		<p class="how">🧱 Coloca bloques y armas &nbsp;·&nbsp; 🎯 Arrastra hacia atrás desde un arma y suelta para disparar &nbsp;·&nbsp; 💥 Gana quien revienta el núcleo rival</p>
+		<p class="how" data-t="🧱 Coloca bloques y armas &amp;nbsp;·&amp;nbsp; 🎯 Arrastra hacia atrás desde un arma y suelta para disparar &amp;nbsp;·&amp;nbsp; 💥 Gana quien revienta el núcleo rival"></p>
 	</div>
 
 	<div id="settings" class="panel card">
 		<div class="box">
-			<h2>Ajustes</h2>
+			<div id="langPick" role="group"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3,12 h18 M12,3 c-5,5 -5,13 0,18 M12,3 c5,5 5,13 0,18"/></svg><button data-lang="es">Español</button><button data-lang="en">English</button></div>
+			<h2 data-t="Ajustes">Ajustes</h2>
 			<div id="setGrid"></div>
-			<div class="row"><button id="setClose" class="button">Hecho</button></div>
+			<div class="row"><button id="setClose" class="button" data-t="Hecho">Hecho</button></div>
 		</div>
 	</div>
 
@@ -84,15 +85,16 @@
 			<div id="resStars"></div>
 			<ul id="resLines"></ul>
 			<div class="row">
-				<button id="resMenu" class="button grey">Niveles</button>
-				<button id="resRetry" class="button grey">Reconstruir</button>
-				<button id="resNext" class="button">Siguiente ▶</button>
+				<button id="resMenu" class="button grey" data-t="Niveles">Niveles</button>
+				<button id="resRetry" class="button grey" data-t="Reconstruir">Reconstruir</button>
+				<button id="resNext" class="button" data-t="Siguiente ▶">Siguiente ▶</button>
 			</div>
 		</div>
 	</div>
 </div>
-<div id="rotate"><div><svg viewBox="0 0 120 80" width="160"><rect x="42" y="6" width="36" height="68" rx="6" fill="none" stroke="#5b6694" stroke-width="4"/><rect x="8" y="22" width="104" height="52" rx="7" fill="#1a2040" stroke="#ffca28" stroke-width="4"/><path d="M92,10 a26,26 0 0 1 18,8 l-9,1 m9,-1 l1,-9" fill="none" stroke="#ffca28" stroke-width="3.5" stroke-linecap="round"/></svg><p>Gira la pantalla para jugar</p></div></div>
+<div id="rotate"><div><svg viewBox="0 0 120 80" width="160"><rect x="42" y="6" width="36" height="68" rx="6" fill="none" stroke="#5b6694" stroke-width="4"/><rect x="8" y="22" width="104" height="52" rx="7" fill="#1a2040" stroke="#ffca28" stroke-width="4"/><path d="M92,10 a26,26 0 0 1 18,8 l-9,1 m9,-1 l1,-9" fill="none" stroke="#ffca28" stroke-width="3.5" stroke-linecap="round"/></svg><p data-t="Gira la pantalla para jugar">Gira la pantalla para jugar</p></div></div>
 <script src="scripts/Box2dWeb-2.1.a.3.min.js"></script>
+<script src="scripts/i18n.js"></script>
 <script src="scripts/data.js"></script>
 <script src="scripts/audio.js"></script>
 <script src="scripts/art.js"></script>

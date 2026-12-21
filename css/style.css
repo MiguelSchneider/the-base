@@ -142,6 +142,7 @@ html, body { margin: 0; height: 100%; background: #0e1226; overflow: hidden; pos
 .item.sel { border-color: var(--p); background: #cfe6ff; transform: translateY(-.3em); }
 .item.out { opacity: .4; }
 .item .n { position: absolute; top: -.1em; right: -.1em; min-width: 1.7em; padding: .15em .3em; border-radius: 1em; background: var(--ink); color: #fff; font-size: .95em; text-align: center; }
+.en .item.new::after { content: "NEW"; }
 .item.new::after { content: "NUEVO"; position: absolute; top: -.1em; left: -.1em; background: #ffb300; color: #1c2340; font-size: .62em; font-weight: 900; padding: .2em .45em; border-radius: 1em; }
 .sep { width: .2em; background: rgba(20, 24, 50, .15); border-radius: 1em; margin: .3em .1em; flex: none; }
 #side { width: 31%; display: flex; flex-direction: column; justify-content: space-between; gap: .3em; padding: .5em .8em; border-radius: 1.1em; background: rgba(255, 255, 255, .9); box-shadow: 0 .3em 0 rgba(20, 24, 50, .3); }
@@ -305,3 +306,10 @@ button { touch-action: manipulation; }
 .beam.heal { stroke: #5fe07a; stroke-width: 4; stroke-dasharray: 4 7; opacity: .9; }
 .pop.heal { fill: #d9ffe0; stroke: #1f7a30; }
 #aim .laserGuide { stroke: #ff4d6d; stroke-width: 3; stroke-dasharray: 3 9; stroke-linecap: round; opacity: .9; }
+
+/* ---- Language picker, top right of Ajustes ---- */
+#settings .box { position: relative; }
+#langPick { position: absolute; top: 1.3em; right: 1.8em; display: flex; align-items: center; gap: .3em; padding: .25em; border-radius: 2em; background: rgba(10, 14, 34, .55); border: .1em solid #33407a; }
+#langPick svg { width: 1.5em; height: 1.5em; margin: 0 .2em 0 .4em; fill: none; stroke: #8f9bd0; stroke-width: 1.8; stroke-linecap: round; }
+#langPick button { border: none; border-radius: 2em; padding: .4em .9em; background: none; color: #aab4de; font: 800 1em var(--ui); cursor: pointer; }
+#langPick button.on { background: #ffca28; color: #1c2340; }
