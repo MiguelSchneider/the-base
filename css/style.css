@@ -313,3 +313,12 @@ button { touch-action: manipulation; }
 #langPick svg { width: 1.5em; height: 1.5em; margin: 0 .2em 0 .4em; fill: none; stroke: #8f9bd0; stroke-width: 1.8; stroke-linecap: round; }
 #langPick button { border: none; border-radius: 2em; padding: .4em .9em; background: none; color: #aab4de; font: 800 1em var(--ui); cursor: pointer; }
 #langPick button.on { background: #ffca28; color: #1c2340; }
+
+/* ---- Card: cross to close it (touch) and the button that switches the cards off ---- */
+#card.sticky { pointer-events: auto; }
+#card .x { position: absolute; top: .6em; right: .6em; width: 2.6em; height: 2.6em; padding: 0; border: none; border-radius: 50%; background: #e3e8f3; color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+#card .x svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; pointer-events: none; }
+#card.sticky .head { padding-right: 2.6em; }
+#btnInfo { display: none; }
+.build #btnInfo { display: flex; }
+#btnInfo.off svg > :not(.off) { opacity: .45; }

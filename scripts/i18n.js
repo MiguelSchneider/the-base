@@ -58,7 +58,7 @@ var Lang = (function () {
 		"Tu núcleo": "Your core", "Núcleo enemigo": "Enemy core", "Pasar turno": "Skip turn", "Volver a construir": "Build again",
 		"Elige una pieza y haz clic en tu zona.": "Pick a piece and click in your zone.",
 		"Belleza de tu base: variedad, simetría y piezas bonitas": "How pretty your base is: variety, symmetry and pretty pieces",
-		"Vaciar": "Clear", "¡A la batalla!": "To battle!", "Belleza": "Beauty", "NUEVO": "NEW",
+		"Cerrar": "Close", "Fichas de las piezas": "Piece cards", "Vaciar": "Clear", "¡A la batalla!": "To battle!", "Belleza": "Beauty", "NUEVO": "NEW",
 		"TU ZONA": "YOUR ZONE", "BASE ENEMIGA": "ENEMY BASE",
 		"Construye tu base": "Build your base",
 		"Tu base del nivel {0}": "Your base from level {0}",

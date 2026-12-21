@@ -650,9 +650,22 @@ function cardHtml(t) {
 	}
 	return h + '<div class="note">' + note + '</div>';
 }
+// The cards can be switched off with the "i" button of the top bar (localStorage "base.info")
+function infoOn() { return localStorage.getItem("base.info") !== "off"; }
+$("btnInfo").onclick = function () {
+	localStorage.setItem("base.info", infoOn() ? "off" : "on");
+	$("btnInfo").classList.toggle("off", !infoOn());
+	$("card").classList.remove("show");
+	Sfx.click();
+};
+$("btnInfo").classList.toggle("off", !infoOn());
+$("card").addEventListener("click", function (e) { if (e.target.closest(".x")) { $("card").classList.remove("show"); Sfx.click(); } });
 function showCard(it) {
 	var c = $("card"), r = it.getBoundingClientRect(), sr = stage.getBoundingClientRect(), em = sr.width / 100;
-	c.innerHTML = cardHtml(it.dataset.type);
+	if (!infoOn()) return;
+	// with a finger the card stays up, so it has a cross to close it
+	c.innerHTML = (touch ? '<button class="x" aria-label="' + T("Cerrar") + '"><svg viewBox="0 0 24 24"><path d="M6,6 L18,18 M18,6 L6,18"/></svg></button>' : '') + cardHtml(it.dataset.type);
+	c.classList.toggle("sticky", touch);
 	c.style.left = Math.max(em, Math.min(sr.width - 26 * em, r.left - sr.left + r.width / 2 - 12.5 * em)) + "px";
 	c.classList.add("show");
 }
