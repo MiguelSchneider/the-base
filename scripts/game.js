@@ -1314,7 +1314,8 @@ function fire(b, vx, vy) {
 	sparks(p.x + c, p.y + s, 6, "#ffd54f", 5);
 	Sfx.shoot(d.type === "mega");
 	if (d.type === "missile") { fireball(p.x - c * 0.6, p.y - s * 0.6, 8, 3, 7); puff(p.x - c, p.y - s, 8, "rgba(235,235,245,.7)", 3, 9); Sfx.whistle(); }
-	G.shake = Math.max(G.shake, 4);
+	// only the big one shakes the screen when it fires: a shake at every shot of a burst reads as flicker
+	if (d.type === "mega") G.shake = Math.max(G.shake, 6);
 	G.hitSum = 0;
 	if (G.phase === "live") return;
 	G.phase = "flight"; G.pt = 0; G.q = 0;
@@ -1586,6 +1587,7 @@ function step() {
 			d = b.GetUserData();
 			if (d) { var v = b.GetLinearVelocity(); d.pvx = v.x; d.pvy = v.y; }
 		}
+		for (var pi = 0; pi < G.projs.length; pi++) { var pd = G.projs[pi].GetUserData(), pp = G.projs[pi].GetPosition(); pd.px = pp.x; pd.py = pp.y; }
 		G.world.Step(DT, 8, 3);
 		G.world.ClearForces();
 		updateProjs();
@@ -1625,8 +1627,9 @@ function moods() {
 	});
 }
 
+var lastT = 0, acc = 0;
 function render() {
-	var i, b, d, p, a, tr, look = null;
+	var i, b, d, p, a, tr, look = null, mix = Math.max(0, Math.min(1, acc / DT));
 	if (G.projs.length) { p = G.projs[0].GetPosition(); look = { x: p.x, y: p.y }; }
 	else if (G.aim) look = { x: G.pointer.x / S, y: G.pointer.y / S };
 	for (i = 0; i < G.bodies.length; i++) {
@@ -1653,6 +1656,9 @@ function render() {
 	}
 	for (i = 0; i < G.projs.length; i++) {
 		b = G.projs[i]; d = b.GetUserData(); p = b.GetPosition();
+		// a shot is drawn between its last two steps, by how far the clock is into the next one: it moves evenly
+		// whatever the rhythm of the frames
+		if (d.px !== undefined) p = { x: d.px + (p.x - d.px) * mix, y: d.py + (p.y - d.py) * mix };
 		var v = b.GetLinearVelocity(), ang = d.type === "missile" || d.type === "drill" || d.type === "flame" ? Math.atan2(v.y, v.x) : d.type === "mega" ? 0 : b.GetAngle();
 		d.el.setAttribute("transform", "translate(" + (p.x * S).toFixed(1) + " " + (p.y * S).toFixed(1) + ") rotate(" + (ang * 57.296).toFixed(0) + ")");
 	}
@@ -1672,10 +1678,14 @@ function render() {
 	drawAim();
 }
 
-var lastT = 0, acc = 0;
 function frame(ts) {
 	var dt = Math.min(0.05, (ts - lastT) / 1000 || 0), n = 0;
 	lastT = ts;
+	// Screens draw at 60 or 120 Hz, but the time between two frames wobbles a little, and with the raw time some
+	// frames would get two steps of physics and others none: a fast shot then moves in fits and starts. A frame
+	// that lasts about one step, or about half of one, counts as exactly that.
+	if (Math.abs(dt - DT) < DT * 0.2) dt = DT;
+	else if (Math.abs(dt - DT / 2) < DT * 0.1) dt = DT / 2;
 	acc += dt * G.timeScale;
 	while (acc >= DT && n < 4) { step(); acc -= DT; n++; }
 	if (n === 4) acc = 0;
