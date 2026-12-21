@@ -53,7 +53,7 @@ Then go to `http://127.0.0.1:8123/`. Add `?unlock` to the address to open every 
 
 - Plain JavaScript, no framework and no bundler.
 - Box2dWeb for the physics.
-- Everything on screen is SVG, drawn by code: there is not a single image file in the game.
+- Everything on screen is SVG, drawn by code: the only image files are the home-screen icons.
 - All sounds are synthesised with the Web Audio API.
 - A service worker keeps it playable offline.
 
