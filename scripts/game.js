@@ -599,6 +599,9 @@ $("items").addEventListener("click", function (e) {
 	Sfx.click();
 	setInfo(G.sel);
 	drawBuild();
+	// With a finger there is no hover: the card of the piece comes up when it is picked and stays
+	// until the finger goes to the zone (buildDown) or the piece is put back
+	if (touch) { if (G.sel) showCard(it); else $("card").classList.remove("show"); }
 });
 $("items").addEventListener("mouseover", function (e) {
 	var it = e.target.closest(".item");
@@ -702,6 +705,7 @@ function tryPlace(cell) {
 	Sfx.place(); saveLayout(); drawBuild();
 }
 function buildDown(e, pt) {
+	$("card").classList.remove("show");
 	if (e.button === 2) return;
 	var cell = cellAt(pt), p = pieceAt(cell.c, cell.r);
 	if (p) G.drag = { p: p, dc: cell.c - p.c, dr: cell.r - p.r, moved: false, c: p.c, r: p.r, tap: touch };
