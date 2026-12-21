@@ -63,6 +63,11 @@ var Sfx = (function () {
 			noise(0.35 + size * 0.5, Math.min(0.9, 0.35 + size * 0.5), 1400, 60);
 			tone("sine", 120, 28, 0.4 + size * 0.4, 0.5);
 		},
+		// the end of a core: a long low rumble under a crack, and a falling tone
+		coreBoom: function () {
+			noise(1.8, 0.9, 1800, 40); noise(0.25, 0.6, 6000, 600);
+			tone("sine", 140, 22, 1.6, 0.6); tone("sawtooth", 420, 40, 0.9, 0.12); tone("sine", 70, 30, 1.2, 0.45, 0.35);
+		},
 		thud: function (v) { if (rare("thud", 70)) tone("sine", 150, 60, 0.12, Math.min(0.3, 0.05 + v * 0.02)); },
 		crack: function () { if (rare("crack", 60)) { noise(0.12, 0.25, 5000, 800); tone("square", 500, 120, 0.08, 0.05); } },
 		whistle: function () { tone("sine", 1500, 500, 1.1, 0.035, 0.15); },

@@ -307,6 +307,7 @@ function clearWorld() {
 	G.aim = null; G.ai = null; G.over = null; G.armed = false; G.timeScale = 1; G.shake = 0;
 	layers.bodies.innerHTML = ""; layers.fx.innerHTML = ""; layers.decals.innerHTML = ""; layers.aim.innerHTML = ""; layers.zone.innerHTML = "";
 	clearTimeout(G.resultTimer); clearTimeout(G.slowTimer);
+	(G.fxTimers || []).forEach(clearTimeout); G.fxTimers = [];
 }
 
 // keep: same scene and enemy base as before (after "rebuild"); otherwise a new random one
@@ -1002,19 +1003,54 @@ function destroy(b) {
 	}
 }
 
+// The end of a core, drawing only: a column of light, three shock waves that cross the screen, a glow in the
+// colour of the core, a burst of embers, and then a chain of blasts over the ruins and a column of smoke
+function coreFx(team, x, y) {
+	var px = x * S, py = y * S, col = team === "p" ? "#7fd4ff" : "#ff8f6b", i, an, v;
+	var g = el('<g><rect class="coreBeam" x="' + (px - 45) + '" y="' + (py - 1500) + '" width="90" height="1500" fill="' + col + '"/>' +
+		'<rect class="coreBeam thin" x="' + (px - 16) + '" y="' + (py - 1500) + '" width="32" height="1500" fill="#fff"/>' +
+		'<circle class="coreGlow" cx="' + px + '" cy="' + py + '" r="330" fill="' + col + '"/>' +
+		'<circle class="coreGlow white" cx="' + px + '" cy="' + py + '" r="150" fill="#fff"/>' +
+		'<circle class="coreWave" cx="' + px + '" cy="' + py + '" r="900" stroke="#fff"/>' +
+		'<circle class="coreWave w2" cx="' + px + '" cy="' + py + '" r="700" stroke="' + col + '"/>' +
+		'<circle class="coreWave w3" cx="' + px + '" cy="' + py + '" r="1100" stroke="#ffe9a8"/></g>');
+	layers.fx.appendChild(g);
+	G.fxTimers.push(setTimeout(function () { g.remove(); }, 2600));
+	for (i = 0; i < 46; i++) {
+		an = Math.random() * 6.283; v = 6 + Math.random() * 20;
+		part(x, y, Math.cos(an) * v, Math.sin(an) * v - 5, 2.5 + Math.random() * 3.5, i % 3 ? col : "#fff", 50 + Math.random() * 60, 0.1, -0.03);
+	}
+	fireball(x, y, 26, 11, 20);
+	// what is left of the base goes up bit by bit: these blasts are real, they throw the pieces about
+	for (i = 0; i < 7; i++) (function (k) {
+		G.fxTimers.push(setTimeout(function () {
+			if (!G.world) return;
+			var ex = x + (Math.random() - 0.5) * 7, ey = Math.min(groundAt(x) - 0.4, y + 0.5 - Math.random() * 4.5);
+			explode(ex, ey, { radius: 1.8 + Math.random() * 1.4, dmg: 30, push: 14 });
+			if (k % 2) fireball(x + (Math.random() - 0.5) * 2, y - 1 - k * 0.5, 8, 3, 16);
+		}, 260 + k * 300 + Math.random() * 120));
+	})(i);
+	for (i = 0; i < 16; i++) (function (k) {
+		G.fxTimers.push(setTimeout(function () {
+			part(x + (Math.random() - 0.5) * 1.6, y - 0.3, (Math.random() - 0.5) * 1.2, -2.2 - Math.random() * 2.2, 16 + Math.random() * 14, "rgba(52,50,60,.55)", 90 + Math.random() * 50, -0.012, 0.5);
+		}, 300 + k * 150));
+	})(i);
+}
 function coreLost(team, x, y) {
 	explode(x, y, { radius: 5, dmg: 70, push: 30 });
+	coreFx(team, x, y);
 	pop(x * S, y * S - 60, T("¡BUUUM!"), "big");
-	flash(0.9);
-	G.shake = 40;
+	flash(1);
+	G.shake = 60;
+	Sfx.coreBoom();
 	if (G.over) return;
 	G.over = team === "p" ? "e" : "p";
 	G.phase = "over";
 	G.aim = null;
 	G.bodies.forEach(function (b) { b.GetUserData().ready = false; });
-	G.timeScale = 0.22;
-	G.slowTimer = setTimeout(function () { G.timeScale = 1; }, 1500);
-	G.resultTimer = setTimeout(showResult, 3400);
+	G.timeScale = 0.16;
+	G.slowTimer = setTimeout(function () { G.timeScale = 0.5; G.slowTimer = setTimeout(function () { G.timeScale = 1; }, 900); }, 1500);
+	G.resultTimer = setTimeout(showResult, 4600);
 	updateHud();
 }
 
