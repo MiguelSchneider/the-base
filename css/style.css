@@ -112,7 +112,14 @@ html, body { margin: 0; height: 100%; background: #0e1226; overflow: hidden; pos
 #title b { display: block; font-size: 1.5em; font-weight: 900; }
 #title span { font-size: 1.1em; font-weight: 800; }
 #buttons { display: flex; gap: .5em; pointer-events: auto; }
-.round { width: 2.6em; height: 2.6em; border-radius: 50%; border: none; cursor: pointer; font-size: 1.15em; background: rgba(255, 255, 255, .88); box-shadow: 0 .18em 0 rgba(20, 24, 50, .3); color: var(--ink); font-family: var(--ui); }
+.round { width: 3.6em; height: 3.6em; padding: 0; border-radius: 50%; border: none; border-bottom: .22em solid rgba(20, 24, 50, .45); cursor: pointer; font-size: 1em; background: linear-gradient(#ffffff, #dbe2f3); color: var(--ink); display: flex; align-items: center; justify-content: center; flex: none; -webkit-appearance: none; appearance: none; transition: transform .1s; }
+.round svg { width: 1.9em; height: 1.9em; display: block; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.round svg .f { fill: currentColor; stroke-width: 1.4; }
+.round .off { display: none; stroke: #e5392b; }
+.round.off .on { display: none; }
+.round.off .off { display: inline; }
+.round.off svg .f { opacity: .55; }
+@media (hover: hover) { .round:hover { transform: translateY(-.1em); } }
 .round:active { transform: translateY(.12em); }
 
 .button { cursor: pointer; border: none; border-bottom: .28em solid #2f7d2a; border-radius: .9em; background: linear-gradient(#7fd95c, #48a83c); color: #fff; font: 900 1.5em/1 var(--ui); padding: .65em 1.1em; text-shadow: 0 .06em 0 rgba(0, 0, 0, .25); white-space: nowrap; }

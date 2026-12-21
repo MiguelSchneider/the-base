@@ -1536,8 +1536,8 @@ function showResult() {
 $("resMenu").onclick = $("btnMenu").onclick = function () { Sfx.click(); showMenu(); };
 $("resRetry").onclick = $("btnRestart").onclick = function () { if (G.phase !== "menu") { Sfx.click(); openLevel(G.level, true); } };
 $("resNext").onclick = function () { Sfx.click(); openLevel(G.level + 1); };
-$("btnSound").onclick = function () { $("btnSound").textContent = Sfx.toggle() ? "🔊" : "🔇"; };
-$("btnSound").textContent = Sfx.isOn() ? "🔊" : "🔇";
+$("btnSound").onclick = function () { $("btnSound").classList.toggle("off", !Sfx.toggle()); };
+$("btnSound").classList.toggle("off", !Sfx.isOn());
 
 // ---------------------------------------------------------------- the loop
 
