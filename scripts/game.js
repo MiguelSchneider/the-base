@@ -27,6 +27,10 @@ function applyStyle() {
 	Art.style = proMode() ? "pro" : "toon";
 	stage.classList.toggle("pro", proMode());
 }
+function diff() { return DIFFS[localStorage.getItem("base.diff")] || DIFFS.normal; }
+// Continuous fire heats the player's weapons: a shot adds HEAT_SHOT (times the difficulty), HEAT_COOL goes every step;
+// at 1 the weapon is too hot and cannot fire until it is back under HEAT_OK. A burst is a choice, not the rule.
+var HEAT_SHOT = 0.3, HEAT_COOL = 0.004, HEAT_OK = 0.3;
 var RELOAD = 15, AMMO_LIVE = 2; // steps a player's weapon takes to reload, and the factor on ammo, in continuous fire
 function ammoOf(type) { return WEAPONS[type].ammo * (liveMode() ? AMMO_LIVE : 1); }
 function freeMode() { return unlockAll || localStorage.getItem("base.free") === "on"; }
@@ -102,26 +106,84 @@ function getStars(n) { return +localStorage.getItem("base.stars." + n) || 0; }
 
 // ---------------------------------------------------------------- menu
 
+// The campaign was redone with more levels: stars and layouts of the old one belong to other levels
+if (localStorage.getItem("base.campaign") !== "2") {
+	Object.keys(localStorage).forEach(function (k) { if (/^base\.(stars|layout)\./.test(k)) localStorage.removeItem(k); });
+	localStorage.setItem("base.campaign", "2");
+}
 function showMenu() {
 	applyStyle();
 	G.phase = "menu";
 	clearWorld();
 	stage.classList.remove("build");
 	$("result").classList.remove("show");
-	var h = "";
+	var h = "", dots = "";
 	LEVELS.forEach(function (L, i) {
+		if (i % PER_PAGE === 0) { h += (i ? '</div>' : '') + '<div class="page">'; dots += '<button data-p="' + i / PER_PAGE + '" aria-label="Página ' + (i / PER_PAGE + 1) + '"></button>'; }
 		var open = freeMode() || i === 0 || getStars(i - 1) > 0, st = getStars(i), icons = "";
 		L.news.forEach(function (t) { icons += Art.icon(kindOf(t), t, "p"); });
 		h += '<button class="level' + (open ? "" : " locked") + '" data-n="' + i + '"><span class="num">Nivel ' + (i + 1) + '</span>' +
 			'<span class="nm">' + L.name + '</span><span class="icons">' + icons + '</span>' +
 			'<span class="st"><i class="' + (st > 0 ? "on" : "") + '">⭐</i><i class="' + (st > 1 ? "on" : "") + '">⭐</i><i class="' + (st > 2 ? "on" : "") + '">⭐</i></span></button>';
 	});
-	$("levels").innerHTML = h;
-	$("btnSettings").textContent = "⚙ Ajustes · " + (liveMode() ? "Fuego continuo" : "Por turnos") + " · " + (proMode() ? "Gráficos industriales" : "Gráficos de dibujos");
+	$("track").innerHTML = h + '</div>';
+	$("dots").innerHTML = dots;
+	// Open on the page of the level just played, or of the first one not yet won
+	var at = typeof G.level === "number" ? G.level : 0;
+	if (typeof G.level !== "number") while (at < LEVELS.length - 1 && getStars(at) > 0) at++;
+	setPage(Math.floor(at / PER_PAGE), true);
+	$("btnSettings").textContent = "⚙ Ajustes · " + diff().name + " · " + (liveMode() ? "Fuego continuo" : "Por turnos") + " · " + (proMode() ? "Gráficos industriales" : "Gráficos de dibujos");
 	$("menu").classList.add("show");
 }
+// The levels come in pages: arrows, dots, the arrow keys, or a swipe over the cards
+var PER_PAGE = 10, menuPage = 0, swipe = null, swiped = false;
+function pageCount() { return Math.ceil(LEVELS.length / PER_PAGE); }
+function setPage(p, now) {
+	menuPage = Math.max(0, Math.min(pageCount() - 1, p));
+	var tr = $("track");
+	tr.classList.toggle("drag", !!now);
+	tr.style.transform = "translateX(" + (-menuPage * 100) + "%)";
+	if (now) { tr.getBoundingClientRect(); tr.classList.remove("drag"); }
+	$("pgPrev").disabled = menuPage === 0;
+	$("pgNext").disabled = menuPage === pageCount() - 1;
+	Array.prototype.forEach.call($("dots").children, function (d, i) { d.classList.toggle("on", i === menuPage); });
+}
+function turnPage(d) { if (menuPage + d >= 0 && menuPage + d < pageCount()) { Sfx.click(); setPage(menuPage + d); } }
+$("pgPrev").addEventListener("click", function () { turnPage(-1); });
+$("pgNext").addEventListener("click", function () { turnPage(1); });
+$("dots").addEventListener("click", function (e) { if (e.target.dataset.p !== undefined && +e.target.dataset.p !== menuPage) { Sfx.click(); setPage(+e.target.dataset.p); } });
+window.addEventListener("keydown", function (e) {
+	if (G.phase !== "menu" || $("settings").classList.contains("show")) return;
+	if (e.key === "ArrowLeft") turnPage(-1); else if (e.key === "ArrowRight") turnPage(1);
+});
+$("levels").addEventListener("pointerdown", function (e) {
+	if (swipe || (e.pointerType === "mouse" && e.button !== 0)) return;
+	swipe = { id: e.pointerId, x: e.clientX, dx: 0, on: false };
+});
+$("levels").addEventListener("pointermove", function (e) {
+	if (!swipe || e.pointerId !== swipe.id) return;
+	swipe.dx = e.clientX - swipe.x;
+	if (!swipe.on && Math.abs(swipe.dx) > 10) { swipe.on = true; $("track").classList.add("drag"); try { $("levels").setPointerCapture(e.pointerId); } catch (err) {} }
+	if (!swipe.on) return;
+	// at the first and the last page the cards follow the finger only a little
+	var edge = (menuPage === 0 && swipe.dx > 0) || (menuPage === pageCount() - 1 && swipe.dx < 0);
+	$("track").style.transform = "translateX(calc(" + (-menuPage * 100) + "% + " + (swipe.dx * (edge ? 0.25 : 1)).toFixed(0) + "px))";
+});
+function swipeEnd(e) {
+	if (!swipe || e.pointerId !== swipe.id) return;
+	var s = swipe, w = $("levels").clientWidth;
+	swipe = null;
+	if (!s.on) return;
+	swiped = true; setTimeout(function () { swiped = false; }, 60);
+	var d = e.type === "pointercancel" || Math.abs(s.dx) < w * 0.12 ? 0 : s.dx < 0 ? 1 : -1;
+	if (d && menuPage + d >= 0 && menuPage + d < pageCount()) Sfx.click();
+	setPage(menuPage + d);
+}
+$("levels").addEventListener("pointerup", swipeEnd);
+$("levels").addEventListener("pointercancel", swipeEnd);
 $("levels").addEventListener("click", function (e) {
 	var b = e.target.closest(".level");
+	if (swiped) return;
 	if (!b || b.classList.contains("locked")) return;
 	Sfx.click();
 	openLevel(+b.dataset.n);
@@ -129,6 +191,7 @@ $("levels").addEventListener("click", function (e) {
 
 // The settings are cards with a drawing of what each choice means, made with the game's own pieces
 var SETTINGS = [
+	{ key: "base.diff", label: "Dificultad", wide: true, opts: [["easy", "Fácil", "Enemigo lento y torpe · guía de tiro completa"], ["normal", "Normal", "Guía de tiro a medias · las ráfagas calientan"], ["hard", "Difícil", "Enemigo rápido y certero · guía muy corta"]] },
 	{ key: "base.mode", label: "Modo de juego", opts: [["live", "Fuego continuo", "Todos disparan a la vez"], ["turns", "Por turnos", "Un disparo cada uno, con calma"]] },
 	{ key: "base.gfx", label: "Gráficos", opts: [["pro", "Industrial", "Acero, ladrillo y reactores"], ["toon", "Dibujos", "Bloques con cara y mucho color"]] },
 	{ key: "base.free", label: "Niveles", opts: [["off", "Campaña", "Gana para abrir el siguiente"], ["on", "Todos abiertos", "Juega el nivel que quieras"]] },
@@ -148,6 +211,18 @@ function settingArt(key, val) {
 		var d = "";
 		for (var k = 0; k < 10; k++) { var a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? r * 0.45 : r; d += (k ? "L" : "M") + (x + Math.cos(a) * q).toFixed(1) + "," + (y + Math.sin(a) * q).toFixed(1); }
 		return '<path d="' + d + 'Z" fill="#ffca28" stroke="#b8860b" stroke-width="1"/>';
+	}
+	if (key === "base.diff") {
+		// how much of the flight the guide shows, and how often the enemy fires
+		var n = val === "easy" ? 16 : val === "normal" ? 9 : 4, shells = val === "easy" ? 1 : val === "normal" ? 2 : 3;
+		s += '<rect width="200" height="46" rx="8" fill="#22305e"/>';
+		for (i = 0; i < 16; i++) {
+			var u = i / 15, px = 16 + u * 120, py = 38 - 4 * 26 * u * (1 - u);
+			s += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="2.4" fill="' + (i < n ? "#fff" : "#3a4878") + '"/>';
+		}
+		if (val === "easy") s += '<circle cx="136" cy="38" r="6" fill="none" stroke="#fff" stroke-width="2"/><circle cx="136" cy="38" r="2" fill="#ff3b30"/>';
+		for (i = 0; i < 3; i++) s += '<circle cx="' + (158 + i * 14) + '" cy="23" r="5" fill="' + (i < shells ? "#ff6b5e" : "none") + '" stroke="' + (i < shells ? "#ff6b5e" : "#5b6694") + '" stroke-width="2"/>';
+		return '<svg viewBox="0 0 200 46">' + s + '</svg>';
 	}
 	if (key === "base.mode") {
 		s += ground("#22305e") + pc("weapon", "cannon", "p", 26, 62, -45) + pc("weapon", "cannon", "e", 174, 62, -135);
@@ -184,9 +259,9 @@ function settingArt(key, val) {
 }
 
 function showSettings() {
-	var cur = { "base.mode": liveMode() ? "live" : "turns", "base.gfx": proMode() ? "pro" : "toon", "base.free": freeMode() ? "on" : "off", "base.sound": Sfx.isOn() ? "on" : "off" };
+	var cur = { "base.diff": DIFFS[localStorage.getItem("base.diff")] ? localStorage.getItem("base.diff") : "normal", "base.mode": liveMode() ? "live" : "turns", "base.gfx": proMode() ? "pro" : "toon", "base.free": freeMode() ? "on" : "off", "base.sound": Sfx.isOn() ? "on" : "off" };
 	$("setGrid").innerHTML = SETTINGS.map(function (g) {
-		return '<div class="set"><span>' + g.label + '</span><div class="seg" data-key="' + g.key + '">' + g.opts.map(function (o) {
+		return '<div class="set' + (g.wide ? " wide" : "") + '"><span>' + g.label + '</span><div class="seg" data-key="' + g.key + '">' + g.opts.map(function (o) {
 			return '<button data-val="' + o[0] + '"' + (cur[g.key] === o[0] ? ' class="on"' : '') + '>' + settingArt(g.key, o[0]) + '<b>' + o[1] + '</b><small>' + o[2] + '</small></button>';
 		}).join("") + '</div></div>';
 	}).join("");
@@ -238,7 +313,10 @@ function openLevel(n, keep) {
 	drawZone();
 	renderPalette();
 	drawBuild();
-	if (!keep && L.news.length) toast("Nuevo: " + L.news.map(nameOf).join(" y "), true);
+	var msg = [];
+	if (G.from !== null) msg.push("Tu base del nivel " + (G.from + 1) + (G.lost ? " (" + G.lost + (G.lost > 1 ? " piezas no están" : " pieza no está") + " en este)" : ""));
+	if (L.news.length) msg.push("Nuevo: " + L.news.map(nameOf).join(" y "));
+	if (!keep && msg.length) toast(msg.join(" · "), true);
 }
 
 // The enemy base, grown on the same grid as the player's: shells around the core,
@@ -284,6 +362,20 @@ function genEnemy(n, rnd) {
 		for (r = 0; r < 3; r++) block(c, r, weak);
 
 	for (k in keep) bud[k] += keep[k];
+
+	// Special blocks take the place of ordinary ones: shields in the front wall, springs on the roof,
+	// the repairer behind the core, explosives anywhere in front
+	var where = {
+		shield: function (q) { return q.c === cc - 1; }, spring: function (q) { return q.r === 2 && q.c >= cc - 1 && q.c <= cc + 2; },
+		repair: function (q) { return q.c === cc + 2 && q.r < 2; }, tnt: function (q) { return q.c < cc - 1; }
+	};
+	Object.keys(where).forEach(function (t) {
+		for (var left = cfg.blocks[t] || 0; left > 0; left--) {
+			var plain = list.filter(function (q) { return q.kind === "block" && strong.indexOf(q.type) >= 0; }), cand = plain.filter(where[t]);
+			if (!cand.length) cand = plain;
+			if (cand.length) cand[Math.floor(rnd() * cand.length)].type = t;
+		}
+	});
 
 	// Weapons go on the highest columns, a little towards the back, each behind a parapet:
 	// the column in front of it is raised one block above its feet
@@ -341,12 +433,20 @@ function genMiddle(n, rnd, W) {
 
 // ---- the player's layout
 
+// A level that has no base of its own yet takes the one of the nearest level before it (the player carries the base
+// from level to level and adds the new pieces to it); what this level's inventory does not have is left out.
+// G.from tells where the base came from (null: its own or none) and G.lost how many pieces were left out.
 function loadLayout(n) {
-	var inv = LEVELS[n].inv, used = {}, out = [], saved = [];
-	try { saved = JSON.parse(localStorage.getItem("base.layout." + n)) || []; } catch (e) {}
-	saved.forEach(function (p) {
+	var inv = LEVELS[n].inv, used = {}, out = [], saved = null, from = n;
+	for (; from >= 0 && !saved; from--) {
+		try { saved = JSON.parse(localStorage.getItem("base.layout." + from)); } catch (e) {}
+		if (!Array.isArray(saved)) saved = null;
+	}
+	from++;
+	G.from = saved && from !== n ? from : null; G.lost = 0;
+	(saved || []).forEach(function (p) {
 		if (!p || kindOf(p.type) !== p.kind) return;
-		if (p.kind === "core" ? out.some(function (q) { return q.kind === "core"; }) : (used[p.type] || 0) >= (inv[p.type] || 0)) return;
+		if (p.kind === "core" ? out.some(function (q) { return q.kind === "core"; }) : (used[p.type] || 0) >= (inv[p.type] || 0)) { G.lost++; return; }
 		if (!canPlace(p, p.c, p.r, null, out)) return;
 		used[p.type] = (used[p.type] || 0) + 1;
 		out.push({ kind: p.kind, type: p.type, c: p.c, r: p.r });
@@ -459,6 +559,7 @@ function renderPalette() {
 		h += '<div class="item' + (L.news.indexOf(t) >= 0 ? " new" : "") + '" data-type="' + t + '">' + Art.icon(kindOf(t), t, "p") + '<span>' + nameOf(t) + '</span><span class="n"></span></div>';
 	});
 	$("items").innerHTML = h;
+	$("items").classList.toggle("many", document.querySelectorAll("#items .item").length > 10);
 	setInfo(null);
 }
 // True while the last pointer seen was a finger or a pencil: no hover, a tap on a piece removes it,
@@ -501,18 +602,26 @@ function cardHtml(t) {
 			stat("Peso", mass, 4, mass < 1 ? "ligero" : mass < 2 ? "medio" : mass < 3 ? "pesado" : "muy pesado") +
 			stat("Rebote", B.bounce, 0.7, B.bounce > 0.3 ? "mucho" : "casi nada") +
 			stat("Belleza", B.beauty, 6, "🌸 " + B.beauty, "pink");
-		note = "Aguanta <b>" + plural(hits, "misil directo", "misiles directos") + "</b>." +
+		note = (B.charges ? "Los " + B.charges + " primeros impactos no le hacen nada, por fuertes que sean. Después, aguanta" : "Aguanta") + " <b>" + plural(hits, "misil directo", "misiles directos") + "</b>." +
+			(B.burn ? " Arde con el lanzallamas." : "") + (B.clear ? " El láser pasa a través sin dañarlo." : "") +
+			(B.spring ? " Devuelve balas, misiles y bombas; las explosiones cercanas sí lo dañan." : "") +
+			(B.boom ? " Al romperse explota con un radio de " + B.boom.radius + " celdas." : "") +
+			(B.repair ? " Repara " + B.repair.hp + " PV cada vez, a " + B.repair.radius + " celdas a la redonda (al núcleo, la mitad)." : "") +
 			(B.blast ? " Las explosiones solo le hacen el " + Math.round(B.blast * 100) + "% del daño." : "") +
 			(mass >= 2 ? " Si cae sobre otra pieza, la aplasta." : "") +
 			(B.w > 1 ? " Ocupa " + B.w + " celdas: necesita apoyo debajo." : "");
 	} else {
-		var n = W.split || 1, dmg = W.blast ? W.blast.dmg : 45;
+		var n = W.split || (W.burst ? W.burst.bomblets : W.pierce ? W.pierce.n : 1), dmg = W.blast ? W.blast.dmg : W.laser ? W.laser.dmg : W.pierce ? W.pierce.dmg : W.burst ? WEAPONS.cluster.blast.dmg : W.fire ? 55 : 45;
 		h += stat("Munición", W.ammo, 8, plural(ammoOf(t), "disparo", "disparos"), "red") +
 			stat("Daño", dmg * n, 96, (n > 1 ? n + " × " : "") + dmg + " PV", "red") +
 			stat("Explosión", W.blast ? W.blast.radius : 0, 3.8, W.blast ? W.blast.radius + " celdas" : "no explota", "red") +
 			stat("Alcance", W.speed, 27, W.speed >= 26 ? "largo" : "medio", "red") +
 			stat("Resistencia", W.hp, 230, W.hp + " PV");
-		note = W.blast ? "El daño es máximo en el centro y baja con la distancia. Un muro delante lo deja en el 30%." + (W.split ? " Las tres bombas caen separadas: ideal contra techos." : "")
+		note = W.laser ? "No hace falta fuerza: solo apuntar. Se detiene en el primer bloque que no sea de cristal, y no pasa por encima de nada."
+			: W.pierce ? "Atraviesa cada bloque haciéndole daño y sigue. Después del tercero es una bala normal."
+			: W.burst ? "Rebota en lo que toque; al tercer golpe estalla y lanza cuatro bombas alrededor."
+			: W.fire ? "Prende la madera, las vigas y las banderas: arden unos 5 segundos y contagian a las de al lado. A lo demás le hace poco."
+			: W.blast ? "El daño es máximo en el centro y baja con la distancia. Un muro delante lo deja en el 30%." + (W.split ? " Las tres bombas caen separadas: ideal contra techos." : "")
 			: "Daña por el golpe: cuanto más rápida llega la bala, más daño. Puede atravesar varios bloques flojos.";
 		note += " Si la destruyen, explota. <b>Tus disparos chocan con tus propias piezas</b>: deja libre la salida del cañón.";
 	}
@@ -693,14 +802,23 @@ function buildWorld() {
 		if (!a || !b) return;
 		if (a.kind !== "proj") { var t = a; a = b; b = t; }
 		if (a.kind !== "proj") return;
-		if (b.kind === "proj" || b.kind === "shard" || (a.grace > 0 && b === a.owner)) c.SetEnabled(false);
+		if (b.kind === "proj" || b.kind === "shard" || (a.grace > 0 && b === a.owner)) return c.SetEnabled(false);
+		// A drill goes through the pieces it meets (not a spring), up to its number; the damage is done in updateProjs
+		if (a.seen) {
+			if (a.seen.indexOf(b) >= 0) return c.SetEnabled(false);
+			if (a.pierce > 0 && b.maxhp && !(BLOCKS[b.type] && BLOCKS[b.type].spring)) { a.pierce--; a.seen.push(b); a.todo.push(b); c.SetEnabled(false); }
+		}
 	};
 	L.PostSolve = function (c, impulse) {
 		var A = c.GetFixtureA().GetBody(), B = c.GetFixtureB().GetBody(), a = A.GetUserData(), b = B.GetUserData();
 		if (!a || !b) return;
 		var n = Math.max(impulse.normalImpulses[0] || 0, impulse.normalImpulses[1] || 0), k = 1;
-		if (a.kind === "proj") { a.hits++; if (a.blast) { a.boom = true; return; } k = a.impact; }
-		if (b.kind === "proj") { b.hits++; if (b.blast) { b.boom = true; return; } k = b.impact; }
+		// A spring throws a shot back: it does not go off and nobody is hurt
+		var pr = a.kind === "proj" ? a : b.kind === "proj" ? b : null, ot = pr === a ? b : a;
+		if (pr && ot.kind === "block" && BLOCKS[ot.type].spring) { squash(ot, 1.6); if (G.t - (pr.lastS || -9) > 5) { pr.lastS = G.t; Sfx.split(); } return; }
+		if (pr && pr.burst && G.t - (pr.lastB || -9) > 5) { pr.lastB = G.t; pr.bounces++; }
+		if (a.kind === "proj") { a.hits++; if (a.blast || a.fire) { a.boom = true; return; } k = a.impact; }
+		if (b.kind === "proj") { b.hits++; if (b.blast || b.fire) { b.boom = true; return; } k = b.impact; }
 		if (!G.armed || a.kind === "shard" || b.kind === "shard" || n < HIT_MIN) return;
 		var rel = Math.hypot((a.pvx || 0) - (b.pvx || 0), (a.pvy || 0) - (b.pvy || 0));
 		if (rel < HIT_SPEED) return;
@@ -728,7 +846,13 @@ function spawnPiece(p, team, zx) {
 	b.CreateFixture(fd);
 	layers.bodies.appendChild(e);
 	if (p.kind === "weapon") e.querySelector(".ammo").textContent = ammoOf(p.type);
+	var heatEl = null;
+	if (p.kind === "weapon" && team === "p" && liveMode()) {
+		e.appendChild(el('<g class="heatBar"><rect class="heatBg" x="-15" y="-28" width="22" height="5" rx="2.5"/><rect class="heatFill" x="-14" y="-27" width="0" height="3" rx="1.5"/></g>'));
+		heatEl = e.querySelector(".heatFill");
+	}
 	b.SetUserData({
+		heat: 0, hot: false, heatEl: heatEl, charges: def.charges || 0, maxCharges: def.charges || 0, burn: 0, rt: Math.floor(Math.random() * 120),
 		kind: p.kind, type: p.type, team: team, hp: def.hp, maxhp: def.hp, w: s[0], h: s[1],
 		armor: p.kind === "core" ? 0.4 : 1, blastK: def.blast || 1,
 		el: e, sq: e.firstChild, pup: e.querySelector(".pup"), barrel: e.querySelector(".barrel"),
@@ -740,7 +864,7 @@ function spawnPiece(p, team, zx) {
 }
 
 function setLook(d) {
-	var cls = d.base + " mood-" + d.mood + " d" + d.stage + (d.ready ? " ready" : "") + (d.kind === "weapon" && d.ammo <= 0 ? " empty" : "") + (d.cool > 0 ? " reload" : "");
+	var cls = d.base + " mood-" + d.mood + " d" + d.stage + (d.ready ? " ready" : "") + (d.kind === "weapon" && d.ammo <= 0 ? " empty" : "") + (d.cool > 0 ? " reload" : "") + (d.hot ? " hot" : "") + (d.maxCharges ? " ch" + d.charges : "") + (d.burn > 0 ? " burning" : "");
 	if (cls !== d.cls) { d.cls = cls; d.el.setAttribute("class", cls); }
 }
 function squash(d, k) {
@@ -769,6 +893,17 @@ function hurt(b, dmg) {
 	var d = b.GetUserData();
 	if (!d || !d.maxhp || d.dead || !G.armed || dmg <= 0) return 0;
 	dmg *= d.armor;
+	if (d.maxCharges) {
+		var sp = b.GetPosition();
+		if (G.t - (d.shT || -99) <= 20) return 0;   // the rest of the same impact
+		if (d.charges > 0 && dmg >= 4) {
+			d.charges--; d.shT = G.t;
+			sparks(sp.x, sp.y, 12, "#7fe9ff", 6);
+			pop(sp.x * S, sp.y * S - 26, d.charges ? "⚡ " + d.charges : "⚡ agotado", "say");
+			Sfx.split(); squash(d, 1.2); setLook(d);
+			return 0;
+		}
+	}
 	d.hp -= dmg;
 	d.ouch = 45;
 	G.hitSum += dmg;
@@ -823,6 +958,7 @@ function destroy(b) {
 	wakeAll();
 	if (d.kind === "weapon") explode(x, y, { radius: 1.6, dmg: 22, push: 7 });
 	else if (d.kind === "core") coreLost(d.team, x, y);
+	else if (BLOCKS[d.type] && BLOCKS[d.type].boom) explode(x, y, BLOCKS[d.type].boom);
 	else if (Math.random() < 0.25 && !G.over) {
 		var mates = G.bodies.filter(function (o) { var od = o.GetUserData(); return od.team === d.team && od.pup; });
 		if (mates.length) { var m = pick(mates).GetPosition(); pop(m.x * S, m.y * S - 34, pick(CRY), "say"); }
@@ -950,12 +1086,13 @@ function spawnProj(type, team, x, y, vx, vy, grace, owner) {
 	bd.bullet = true;
 	bd.position.Set(x, y);
 	fd.shape = new b2CircleShape(W.r);
-	fd.density = W.density; fd.friction = 0.5; fd.restitution = 0.25;
+	fd.density = W.density; fd.friction = 0.5; fd.restitution = W.bounce || 0.25;
 	var b = G.world.CreateBody(bd), e = el('<g>' + Art.proj[type] + '</g>');
 	b.CreateFixture(fd);
 	b.SetLinearVelocity(new b2Vec2(vx, vy));
 	layers.bodies.appendChild(e);
-	b.SetUserData({ kind: "proj", type: type, team: team, el: e, blast: W.blast || null, split: W.split || 0, impact: W.impact || 1, grace: grace, owner: owner || null, age: 0, hits: 0, life: 170 });
+	b.SetUserData({ kind: "proj", type: type, team: team, el: e, blast: W.blast || null, split: W.split || 0, impact: W.impact || 1, grace: grace, owner: owner || null, age: 0, hits: 0, life: 170,
+		pierce: W.pierce ? W.pierce.n : 0, seen: W.pierce ? [] : null, todo: [], burst: W.burst || null, bounces: 0, fuse: 0, fire: W.fire || null });
 	G.projs.push(b);
 	return b;
 }
@@ -974,7 +1111,21 @@ function updateProjs() {
 		if (d.boom) {
 			var x = p.x, y = p.y;
 			removeProj(b);
-			return explode(x, y, d.blast, d.team);
+			return d.fire ? ignite(x, y, d.fire) : explode(x, y, d.blast, d.team);
+		}
+		// what the drill went through in this step
+		while (d.todo.length) {
+			var hitD = d.todo.shift(), hb = G.bodies.filter(function (o) { return o.GetUserData() === hitD; })[0];
+			if (hb) { var hp0 = hb.GetPosition(); hurt(hb, WEAPONS.drill.pierce.dmg); sparks(hp0.x, hp0.y, 8, "#ffd54f", 5); Sfx.thud(6); }
+			b.SetLinearVelocity(new b2Vec2(v.x * 0.82, v.y * 0.82));
+		}
+		// the bouncer goes off at its last bounce, or a while after the first one
+		if (d.burst && (d.bounces >= d.burst.bounces || (d.bounces > 0 && ++d.fuse > 150))) {
+			var bx = p.x, by = p.y, nb = d.burst.bomblets, tm = d.team, bl = d.burst.blast;
+			removeProj(b);
+			explode(bx, by, bl, tm);
+			for (k = 0; k < nb; k++) { var ba = -Math.PI / 2 + (k - (nb - 1) / 2) * 0.55; spawnProj("bomblet", tm, bx, by - 0.4, Math.cos(ba) * 7, Math.sin(ba) * 7, 6); }
+			return;
 		}
 		if (d.split && v.y > 0.5 && d.age > 18) {
 			var sp = Math.hypot(v.x, v.y), an = Math.atan2(v.y, v.x);
@@ -983,7 +1134,7 @@ function updateProjs() {
 			Sfx.split();
 			return removeProj(b);
 		}
-		if (!d.blast && d.hits > 0 && (--d.life <= 0 || (Math.hypot(v.x, v.y) < 0.4 && d.life < 140))) {
+		if (!d.blast && !d.burst && d.hits > 0 && (--d.life <= 0 || (Math.hypot(v.x, v.y) < 0.4 && d.life < 140))) {
 			puff(p.x, p.y, 5, "#ccc", 1.5, 7);
 			return removeProj(b);
 		}
@@ -1002,8 +1153,97 @@ function trail(d, p, v) {
 		fire1(p.x, p.y - 0.75, (r() - 0.5) * 2, -1 - r() * 2, 2.5, 10, -0.1);
 	} else if (d.type === "cluster" || d.type === "bomblet") {
 		if (d.age % 2 === 0) part(p.x, p.y, (r() - 0.5) * 1.5, (r() - 0.5) * 1.5, d.type === "cluster" ? 4 : 2.5, r() < 0.5 ? "#d9c2ff" : "#ffe27a", 20 + r() * 10, 0.02, -0.1);
+	} else if (d.type === "flame") {
+		fire1(p.x - ux * 0.3, p.y - uy * 0.3, -ux + (r() - 0.5) * 2, -uy + (r() - 0.5) * 2, 6 + r() * 4, 14 + r() * 8, -0.15);
+	} else if (d.type === "drill") {
+		if (d.age % 3 === 0) sparks(p.x - ux * 0.4, p.y - uy * 0.4, 1, "#cfd8e3", 2);
 	} else if (d.age % 2 === 0)
 		part(p.x, p.y, 0, 0, 5, "rgba(70,70,80,.35)", 20, 0, -0.18);
+}
+
+// Every fixture a segment crosses, nearest first: [{b, d, x, y}]
+function rayHits(x0, y0, x1, y1) {
+	var out = [];
+	G.world.RayCast(function (f, pt, nrm, fr) { out.push({ b: f.GetBody(), d: f.GetBody().GetUserData(), x: pt.x, y: pt.y, f: fr }); return 1; }, new b2Vec2(x0, y0), new b2Vec2(x1, y1));
+	return out.sort(function (a, b) { return a.f - b.f; });
+}
+// Where a ray from the weapon d stops: the first thing that is not itself, debris, a shot or a clear block
+function laserEnd(d, x0, y0, c, s) {
+	var R = WEAPONS.laser.laser.range, hits = rayHits(x0, y0, x0 + c * R, y0 + s * R), through = [];
+	for (var i = 0; i < hits.length; i++) {
+		var h = hits[i];
+		if (!h.d || h.d === d || h.d.kind === "shard" || h.d.kind === "proj") continue;
+		if (h.d.kind === "block" && BLOCKS[h.d.type].clear) { through.push(h); continue; }
+		return { x: h.x, y: h.y, hit: h, through: through };
+	}
+	return { x: x0 + c * R, y: y0 + s * R, hit: null, through: through };
+}
+function fireLaser(b, c, s) {
+	var d = b.GetUserData(), p = b.GetPosition(), e = laserEnd(d, p.x, p.y, c, s), col = d.team === "p" ? "#6fd3ff" : "#ff6b5e";
+	var line = el('<g><line class="beam glow" stroke="' + col + '" x1="' + (p.x + c * 0.8) * S + '" y1="' + (p.y + s * 0.8) * S + '" x2="' + e.x * S + '" y2="' + e.y * S + '"/>' +
+		'<line class="beam" x1="' + (p.x + c * 0.8) * S + '" y1="' + (p.y + s * 0.8) * S + '" x2="' + e.x * S + '" y2="' + e.y * S + '"/></g>');
+	layers.fx.appendChild(line);
+	setTimeout(function () { line.remove(); }, 220);
+	e.through.forEach(function (h) { sparks(h.x, h.y, 3, "#e6fbff", 2); });
+	sparks(e.x, e.y, 14, col, 7);
+	puff(e.x, e.y, 4, "rgba(255,255,255,.7)", 1.5, 8);
+	if (e.hit && e.hit.d.maxhp) hurt(e.hit.b, WEAPONS.laser.laser.dmg);
+}
+
+// A fire bomb: what can burn around it catches fire, the rest is only singed
+function ignite(x, y, F) {
+	fireball(x, y, 16, 3.5, 10);
+	puff(x, y - 0.3, 5, "rgba(60,58,66,.6)", 1.2, 10);
+	G.shake = Math.max(G.shake, 6);
+	Sfx.boom(0.35);
+	G.bodies.forEach(function (b) {
+		var d = b.GetUserData(), p = b.GetPosition(), dist = Math.hypot(p.x - x, p.y - y);
+		if (dist >= F.radius + 0.5 || d.dead) return;
+		if (d.kind === "block" && BLOCKS[d.type].burn) { d.burn = Math.max(d.burn, F.time); setLook(d); }
+		else hurt(b, F.dmg * (1 - dist / (F.radius + 0.5)));
+	});
+}
+// Called every 10 steps: burning blocks lose health and may set their neighbours alight
+function burnTick() {
+	var F = WEAPONS.flame.fire;
+	G.bodies.forEach(function (b) {
+		var d = b.GetUserData(), p = b.GetPosition();
+		if (!(d.burn > 0) || d.dead) return;
+		d.burn -= 10;
+		hurt(b, 1.7);
+		fire1(p.x + (Math.random() - 0.5) * d.w * 0.8, p.y - d.h * 0.3, (Math.random() - 0.5), -1.5 - Math.random(), 6 + Math.random() * 5, 18 + Math.random() * 10, 0.1);
+		if (G.t % 30 === 0)
+			G.bodies.forEach(function (o) {
+				var od = o.GetUserData(), q = o.GetPosition();
+				if (od.kind === "block" && BLOCKS[od.type].burn && !(od.burn > 0) && !od.dead && Math.abs(q.x - p.x) < d.w / 2 + od.w / 2 + 0.25 && Math.abs(q.y - p.y) < 1.25 && Math.random() < 0.3) { od.burn = F.time * 0.75; setLook(od); }
+			});
+		if (d.burn <= 0) setLook(d);
+	});
+}
+// Called every 10 steps: each repairer mends the most damaged piece of its side that it can reach
+function repairTick() {
+	if (G.over || !G.armed) return;
+	G.bodies.forEach(function (b) {
+		var d = b.GetUserData(), R = d.kind === "block" && BLOCKS[d.type].repair;
+		if (!R || d.dead || (d.rt += 10) < R.every) return;
+		var p = b.GetPosition(), best = null, bk = 1;
+		G.bodies.forEach(function (o) {
+			var od = o.GetUserData(), q = o.GetPosition(), k = od.hp / od.maxhp;
+			if (o !== b && od.team === d.team && !od.dead && k < bk && Math.hypot(q.x - p.x, q.y - p.y) <= R.radius) { bk = k; best = o; }
+		});
+		if (!best) return;
+		d.rt = 0;
+		var bd = best.GetUserData(), q = best.GetPosition(), got = Math.min(bd.maxhp - bd.hp, bd.kind === "core" ? R.hp / 2 : R.hp);
+		bd.hp += got;
+		bd.stage = bd.hp < bd.maxhp * 0.34 ? 2 : bd.hp < bd.maxhp * 0.67 ? 1 : 0;
+		setLook(bd);
+		var line = el('<line class="beam heal" x1="' + p.x * S + '" y1="' + p.y * S + '" x2="' + q.x * S + '" y2="' + q.y * S + '"/>');
+		layers.fx.appendChild(line);
+		setTimeout(function () { line.remove(); }, 300);
+		pop(q.x * S, q.y * S - bd.h * 20 - 6, "+" + Math.round(got), "heal");
+		squash(d, 0.8);
+		if (bd.kind === "core") updateHud();
+	});
 }
 function updateShards() {
 	for (var i = G.shards.length - 1; i >= 0; i--) {
@@ -1020,10 +1260,16 @@ function fire(b, vx, vy) {
 	var d = b.GetUserData(), p = b.GetPosition(), an = Math.atan2(vy, vx), c = Math.cos(an), s = Math.sin(an);
 	d.aim = an; d.ammo--;
 	if (d.ammoEl) d.ammoEl.textContent = d.ammo;
-	if (G.phase === "live") { d.ready = false; d.cool = RELOAD; }
-	else G.bodies.forEach(function (o) { o.GetUserData().ready = false; });
+	if (G.phase === "live") {
+		d.ready = false; d.cool = RELOAD;
+		if (d.team === "p") {
+			d.heat += HEAT_SHOT * diff().heat;
+			if (d.heat >= 1) { d.heat = 1; d.hot = true; pop(p.x * S, p.y * S - 40, "¡Sobrecalentada!", "say"); Sfx.nope(); }
+		}
+	} else G.bodies.forEach(function (o) { o.GetUserData().ready = false; });
 	setLook(d);
-	spawnProj(d.type, d.team, p.x + c * 0.8, p.y + s * 0.8, vx, vy, 12, d);
+	if (WEAPONS[d.type].laser) fireLaser(b, c, s);
+	else spawnProj(d.type, d.team, p.x + c * 0.8, p.y + s * 0.8, vx, vy, 12, d);
 	b.SetAwake(true);
 	b.ApplyImpulse(new b2Vec2(-c * 1.2, -s * 1.2), b.GetWorldCenter());
 	squash(d, 1.2);
@@ -1043,7 +1289,7 @@ function fire(b, vx, vy) {
 function aimDown(pt) {
 	var best = null, bd = touch ? 2.6 : 1.4;
 	weapons("p", true).forEach(function (b) {
-		if (b.GetUserData().cool > 0) return;
+		if (b.GetUserData().cool > 0 || b.GetUserData().hot) return;
 		var p = b.GetPosition(), d = Math.hypot(p.x - pt.x / S, p.y - pt.y / S);
 		if (d < bd) { bd = d; best = b; }
 	});
@@ -1074,8 +1320,18 @@ function drawAim() {
 	var h = '<line class="strand" stroke="' + col + '" x1="' + p.x * S + '" y1="' + p.y * S + '" x2="' + kx + '" y2="' + ky + '"/><circle class="knob" cx="' + kx + '" cy="' + ky + '" r="9"/>';
 	// The whole flight, step by step as Box2D will do it, until it meets the ground or a piece
 	// (anything but the weapon itself, shards and other shots); a target marks where it lands
-	var x = p.x + s.ux * 0.8, y = p.y + s.uy * 0.8, vx = s.vx, vy = s.vy, px = x, py = y, land = null;
-	for (var i = 1; i <= 720 && s.power >= 0.12 && !land; i++) {
+	// How much of it is shown depends on the difficulty: all of it, or only its first steps and no target.
+	var x = p.x + s.ux * 0.8, y = p.y + s.uy * 0.8, vx = s.vx, vy = s.vy, px = x, py = y, land = null, guide = diff().guide, steps = guide || 720;
+	if (WEAPONS[d.type].laser) {
+		// a laser goes straight: a line up to where it stops, or only its first metres
+		var le = laserEnd(d, p.x, p.y, s.ux, s.uy), ll = Math.hypot(le.x - p.x, le.y - p.y), show = guide ? Math.min(ll, guide * 0.16) : ll;
+		if (s.power >= 0.12) {
+			h += '<line class="laserGuide" x1="' + x * S + '" y1="' + y * S + '" x2="' + (p.x + s.ux * show) * S + '" y2="' + (p.y + s.uy * show) * S + '"/>';
+			if (!guide) land = { x: le.x, y: le.y };
+		}
+		steps = 0;
+	}
+	for (var i = 1; i <= steps && s.power >= 0.12 && !land; i++) {
 		vy += GRAV * DT; x += vx * DT; y += vy * DT;
 		if (i % 2 === 0) {
 			var hit = G.world.RayCastOne(new b2Vec2(px, py), new b2Vec2(x, y)), hd = hit && hit.GetBody().GetUserData();
@@ -1088,7 +1344,7 @@ function drawAim() {
 		if (x < -6 || x > 46 || y > 23) break;
 		if (i % 3 === 0 && !land) h += '<circle class="dotp" cx="' + (x * S).toFixed(1) + '" cy="' + (y * S).toFixed(1) + '" r="' + (i < 60 ? 5.5 - i * 0.04 : 3.1).toFixed(1) + '" opacity="' + (i < 60 ? 1 : 0.8) + '"/>';
 	}
-	if (land) h += '<g class="landing" transform="translate(' + (land.x * S).toFixed(1) + ',' + (land.y * S).toFixed(1) + ')"><circle r="15"/><circle r="5" class="c"/><path d="M-23,0 h13 M10,0 h13 M0,-23 v13 M0,10 v13"/></g>';
+	if (land && !guide) h += '<g class="landing" transform="translate(' + (land.x * S).toFixed(1) + ',' + (land.y * S).toFixed(1) + ')"><circle r="15"/><circle r="5" class="c"/><path d="M-23,0 h13 M10,0 h13 M0,-23 v13 M0,10 v13"/></g>';
 	// Angle and power, next to the pointer
 	var deg = Math.round(Math.atan2(-s.uy, Math.abs(s.ux)) * 57.296), lx = Math.max(70, Math.min(1530, a.ox !== undefined ? p.x * S : kx)), ly = Math.max(40, a.ox !== undefined ? p.y * S - 62 : ky - 38);   // over the weapon when a finger would hide it
 	h += '<g transform="translate(' + lx.toFixed(0) + ',' + ly.toFixed(0) + ')"><rect class="aimBox" x="-58" y="-22" width="116" height="40" rx="8"/>' +
@@ -1106,6 +1362,14 @@ function aiSolve(b, mode) {
 	var tb = core && (Math.random() < 0.72 || !ws.length) ? core : ws.length ? pick(ws) : core;
 	if (!tb) return null;
 	var t = tb.GetPosition(), dx = o.x - t.x, up = o.y - t.y, cands = [], deg, th, v;
+	var err = Math.max(0.02, LEVELS[G.level].ai.err * diff().err * Math.pow(0.9, G.turnNo - 1));
+	if (W.laser) {
+		// a straight shot: only if nothing of its own (or, at first, of the middle) or the ground is in the way
+		var la = Math.atan2(t.y - o.y, t.x - o.x), e = laserEnd(d, o.x, o.y, Math.cos(la), Math.sin(la)), ht = e.hit && e.hit.d;
+		if (mode < 2 && (!ht || ht.kind === "ground" || ht.team === "e" || (mode < 1 && ht.team === "n"))) return null;
+		la += gauss() * err * 0.4;
+		return { vx: Math.cos(la) * 10, vy: Math.sin(la) * 10 };
+	}
 	for (deg = 24; deg <= 80; deg += 2) {
 		th = deg * Math.PI / 180;
 		var c = Math.cos(th), den = 2 * c * c * (dx * Math.tan(th) - up);
@@ -1116,7 +1380,6 @@ function aiSolve(b, mode) {
 	if (cands.length) { var r = Math.random(); th = cands[Math.floor(r * r * cands.length)]; v = th[1]; th = th[0]; }
 	else if (mode < 2) return null;
 	else { th = 0.95; v = Math.min(W.speed, Math.sqrt(GRAV * Math.abs(dx)) * 1.02); }
-	var err = Math.max(0.03, LEVELS[G.level].ai.err * Math.pow(0.9, G.turnNo - 1));
 	v *= 1 + gauss() * err;
 	th += gauss() * err * 0.5;
 	return { vx: -Math.cos(th) * v, vy: -Math.sin(th) * v };
@@ -1177,23 +1440,28 @@ function aiPick(ws) {
 // Continuous fire: weapons reload, the enemy shoots at its cadence, and it is a tie when nobody can shoot any more
 function beginLive() {
 	G.phase = "live"; G.q = 0;
-	G.aiT = Math.round(LEVELS[G.level].ai.rate * 30);
+	G.aiT = Math.round(LEVELS[G.level].ai.rate * diff().rate * 30);
 	weapons("p", true).forEach(function (b) { b.GetUserData().ready = true; });
 	toast("¡Fuego!"); Sfx.turn();
 	$("turn").textContent = "Fuego continuo";
-	$("hint").textContent = "Arrastra hacia atrás desde cualquier arma y suelta. Puedes disparar a ráfagas, sin esperar al disparo anterior.";
+	$("hint").textContent = "Arrastra hacia atrás desde cualquier arma y suelta. Puedes disparar a ráfagas, pero el arma se calienta: si llega al rojo, toca esperar.";
 }
 function liveLogic() {
 	G.bodies.forEach(function (b) {
 		var d = b.GetUserData();
-		if (d.cool > 0 && --d.cool === 0) { d.ready = d.team === "p" && d.ammo > 0; setLook(d); }
+		if (d.cool > 0 && --d.cool === 0) { d.ready = d.team === "p" && d.ammo > 0 && !d.hot; setLook(d); }
+		if (d.heat > 0) {
+			d.heat = Math.max(0, d.heat - HEAT_COOL);
+			if (d.hot && d.heat < HEAT_OK) { d.hot = false; d.ready = d.ammo > 0 && d.cool <= 0; setLook(d); }
+			if (d.hot && G.t % 7 === 0) { var hp1 = b.GetPosition(); part(hp1.x + (Math.random() - 0.5) * 0.5, hp1.y - 0.5, 0, -0.8, 5, "rgba(240,240,250,.6)", 26, -0.01, 0.2); }
+		}
 	});
 	var a = G.ai;
 	if (a) {
 		if (G.bodies.indexOf(a.b) < 0) G.ai = null;
 		else {
 			a.b.GetUserData().aim = a.from + (a.to - a.from) * Math.min(1, ++a.t / 35);
-			if (a.t >= 45) { G.ai = null; G.turnNo++; fire(a.b, a.shot.vx, a.shot.vy); G.aiT = Math.round(LEVELS[G.level].ai.rate * 60); }
+			if (a.t >= 45) { G.ai = null; G.turnNo++; fire(a.b, a.shot.vx, a.shot.vy); G.aiT = Math.round(LEVELS[G.level].ai.rate * diff().rate * 60); }
 		}
 	} else if (--G.aiT <= 0) {
 		var ws = weapons("e", true);
@@ -1287,6 +1555,7 @@ function step() {
 		while (G.dead.length) destroy(G.dead.shift());
 		updateShards();
 		if (G.t % 8 === 0) moods();
+		if (G.t % 10 === 0) { burnTick(); repairTick(); }
 		// A piece pushed off the sides of the screen is lost (a weapon out there could go on firing unseen)
 		if (G.t % 10 === 0)
 			G.bodies.slice().forEach(function (b) {
@@ -1340,10 +1609,14 @@ function render() {
 			if (tr !== d.ptr) { d.ptr = tr; d.pup.setAttribute("transform", tr); }
 		}
 		if (d.ready !== d.wasReady) { d.wasReady = d.ready; setLook(d); }
+		if (d.heatEl) {
+			var hw = Math.round(d.heat * 20);
+			if (hw !== d.hw) { d.hw = hw; d.heatEl.setAttribute("width", hw); d.heatEl.setAttribute("fill", d.heat < 0.5 ? "#ffd54f" : d.heat < 0.8 ? "#ff9d2e" : "#ff3b30"); }
+		}
 	}
 	for (i = 0; i < G.projs.length; i++) {
 		b = G.projs[i]; d = b.GetUserData(); p = b.GetPosition();
-		var v = b.GetLinearVelocity(), ang = d.type === "missile" ? Math.atan2(v.y, v.x) : d.type === "mega" ? 0 : b.GetAngle();
+		var v = b.GetLinearVelocity(), ang = d.type === "missile" || d.type === "drill" || d.type === "flame" ? Math.atan2(v.y, v.x) : d.type === "mega" ? 0 : b.GetAngle();
 		d.el.setAttribute("transform", "translate(" + (p.x * S).toFixed(1) + " " + (p.y * S).toFixed(1) + ") rotate(" + (ang * 57.296).toFixed(0) + ")");
 	}
 	for (i = 0; i < G.shards.length; i++) {

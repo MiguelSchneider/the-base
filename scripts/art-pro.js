@@ -79,6 +79,31 @@ Art.pro = (function () {
 				'<path d="M0,-10 v25 M-15,2.5 h30" stroke="#5a6575" stroke-width="2.5"/>' +
 				'<path d="M-12,0 l7,-8 M4,12 l8,-9" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".85"/>', "#5a6575");
 		},
+		shield: function () {
+			return frame(1, 1,
+				'<rect x="-16" y="-11" width="32" height="27" rx="2" fill="#0d1a2e"/>' +
+				'<path class="glowRing" d="M0,-9 l8,3.5 v6 q0,6 -8,9 q-8,-3 -8,-9 v-6z" fill="#12395a" stroke="#7fe9ff" stroke-width="2" stroke-linejoin="round"/>' +
+				'<circle class="pip p1" cx="-9" cy="12.5" r="2.3"/><circle class="pip p2" cx="0" cy="12.5" r="2.3"/><circle class="pip p3" cx="9" cy="12.5" r="2.3"/>', "#27405f");
+		},
+		spring: function () {
+			return frame(1, 1,
+				'<rect x="-16" y="-11" width="32" height="27" fill="#2a313c"/>' +
+				'<path d="M-11,-7 h22 M-11,-7 l22,6 l-22,6 l22,6 M-11,11 h22" fill="none" stroke="#ffca28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+				'<rect x="-14" y="12" width="28" height="4" fill="url(#pHaz)"/>', "#6b5a1c");
+		},
+		tnt: function () {
+			return frame(1, 1,
+				'<rect x="-15" y="-11" width="30" height="27" rx="3" fill="#c8321f" stroke="#6e170c" stroke-width="1.5"/>' +
+				'<path d="M-15,-4 h30 M-15,9 h30" stroke="#6e170c" stroke-width="1.5"/>' +
+				'<rect x="-12" y="-2" width="24" height="9" fill="#fff3d6"/><text x="0" y="5.5" text-anchor="middle" font-size="8.5" font-weight="900" fill="#6e170c">TNT</text>' +
+				'<circle class="blink" cx="11" cy="-7.5" r="2" fill="#ffd54f"/>', "#6e170c");
+		},
+		repair: function () {
+			return frame(1, 1,
+				'<rect x="-16" y="-11" width="32" height="27" rx="2" fill="#eef3f0"/>' +
+				'<path d="M-4,-7 h8 v6 h6 v8 h-6 v6 h-8 v-6 h-6 v-8 h6z" fill="#2fae4d" stroke="#176b2c" stroke-width="1.5" stroke-linejoin="round"/>' +
+				'<circle class="blink" cx="12" cy="-7" r="1.8" fill="#2fae4d"/>', "#3d7a4c");
+		},
 		earth: function () {
 			return '<rect class="shape" x="-19" y="-19" width="38" height="38" rx="3" fill="url(#gDirt)" stroke="#33220f" stroke-width="2"/>' +
 				'<path d="M-12,2 l5,-3 l5,3 l-2,5 h-6z M6,6 l6,-2 l3,5 l-5,4z M-3,12 l4,-1 l2,4 l-5,1z" fill="#8a8f98" stroke="#4c4f56" stroke-width="1"/>' +
@@ -124,6 +149,15 @@ Art.pro = (function () {
 		cluster: '<rect x="-8" y="-12" width="32" height="24" rx="3" fill="url(#gBarrel)" stroke="' + DARK + '" stroke-width="2"/>' +
 			'<rect class="band" x="-8" y="-12" width="6" height="24"/>' +
 			'<g fill="#0d1118" stroke="' + LIGHT + '" stroke-width="1.2"><circle cx="4" cy="-5.5" r="4"/><circle cx="15" cy="-5.5" r="4"/><circle cx="4" cy="5.5" r="4"/><circle cx="15" cy="5.5" r="4"/></g>',
+		laser: '<rect x="-9" y="-5" width="36" height="10" rx="2" fill="#dfe6ee" stroke="' + DARK + '" stroke-width="2"/>' +
+			'<rect class="band" x="-9" y="-7" width="7" height="14"/><rect x="5" y="-7" width="4" height="14" fill="#2a313c"/><rect x="14" y="-7" width="4" height="14" fill="#2a313c"/>' +
+			'<circle cx="28" cy="0" r="4.5" fill="#ff3b5c" stroke="' + DARK + '" stroke-width="1.5"/><circle cx="27" cy="-1" r="1.5" fill="#fff" opacity=".8"/>',
+		drill: '<rect x="-9" y="-9" width="20" height="18" rx="2" fill="url(#gBarrel)" stroke="' + DARK + '" stroke-width="2"/><rect class="band" x="-9" y="-9" width="5" height="18"/>' +
+			'<path d="M11,-10 L33,0 L11,10z" fill="#cdd6e0" stroke="' + DARK + '" stroke-width="2" stroke-linejoin="round"/><path d="M15,-8 l3,14 M21,-5.5 l2,10 M26,-3 l1,5" stroke="#5a6575" stroke-width="2" stroke-linecap="round"/>',
+		bouncer: '<path d="M-9,-8 h16 l10,-5 v26 l-10,-5 h-16z" fill="url(#gBarrel)" stroke="' + DARK + '" stroke-width="2" stroke-linejoin="round"/><rect class="band" x="-9" y="-8" width="5" height="16"/>' +
+			'<circle cx="19" cy="0" r="8" fill="#5fbf45" stroke="' + DARK + '" stroke-width="2"/><path d="M11,0 a8,3.5 0 0 0 16,0" fill="none" stroke="#ffca28" stroke-width="2.5"/>',
+		flame: '<rect x="-13" y="-11" width="15" height="22" rx="4" fill="#c8321f" stroke="' + DARK + '" stroke-width="2"/><rect x="-13" y="-4" width="15" height="5" fill="url(#pHaz)"/>' +
+			'<rect x="2" y="-4" width="22" height="8" fill="url(#gBarrel)" stroke="' + DARK + '" stroke-width="2"/><path d="M24,-7 l7,2 v10 l-7,2z" fill="#2a313c" stroke="' + DARK + '" stroke-width="1.5"/><circle class="blink" cx="33" cy="0" r="2.5" fill="#ff9d2e"/>',
 		mega: '<path d="M-10,-13 h26 l8,-3 v32 l-8,-3 h-26z" fill="url(#gBarrel)" stroke="' + DARK + '" stroke-width="2.5" stroke-linejoin="round"/>' +
 			'<rect x="0" y="-13" width="9" height="26" fill="url(#pHaz)" stroke="' + DARK + '" stroke-width="1"/><ellipse cx="24" cy="0" rx="3" ry="13" fill="#0d1118"/>'
 	};
@@ -143,7 +177,7 @@ Art.pro = (function () {
 		return kind === "core" ? core() : kind === "weapon" ? weapon(type) : blocks[type]();
 	}
 
-	var colours = { earth: "#6b4a2e", wood: "#d9952e", stone: "#a3a9b1", beam: "#6f7b8a", jelly: "#4fd3ee", steel: "#7d8c9d", glass: "#bfeeff", flag: "#8d99a8", core: "#4d5869", cannon: "#4d5869", missile: "#4d5869", cluster: "#4d5869", mega: "#2a313c" };
+	var colours = { shield: "#3fa9d6", spring: "#d9a91e", tnt: "#c8321f", repair: "#9fd4ab", laser: "#4d5869", drill: "#4d5869", bouncer: "#4d5869", flame: "#4d5869", earth: "#6b4a2e", wood: "#d9952e", stone: "#a3a9b1", beam: "#6f7b8a", jelly: "#4fd3ee", steel: "#7d8c9d", glass: "#bfeeff", flag: "#8d99a8", core: "#4d5869", cannon: "#4d5869", missile: "#4d5869", cluster: "#4d5869", mega: "#2a313c" };
 
 	// ---- Scenery: snowy mountains with a lit and a shaded face, rolling hills with pine woods,
 	// a river and windmills in the valley, and in front the ledge the bases stand on: grass over a rock face.

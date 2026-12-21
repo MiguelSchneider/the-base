@@ -79,6 +79,29 @@ var Art = (function () {
 				'<path d="M-13,6 l14,-18 M-6,12 l8,-10" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>',
 				face(2, 4, 0.75));
 		},
+		shield: function () {
+			return box(1, 1, "#2b3a67", "#151a2e", 8,
+				'<circle class="glowRing" cx="0" cy="3" r="13" fill="none" stroke="#7fe9ff" stroke-width="3"/>' +
+				'<circle class="pip p1" cx="-9" cy="-14" r="2.8"/><circle class="pip p2" cx="0" cy="-14" r="2.8"/><circle class="pip p3" cx="9" cy="-14" r="2.8"/>',
+				face(0, 3, 0.75));
+		},
+		spring: function () {
+			return box(1, 1, "#ffd54f", "#b8860b", 7,
+				'<path d="M-13,15 l5,-5 l5,5 l5,-5 l5,5 l5,-5 l1,1" fill="none" stroke="#7a5a06" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+				'<path d="M-12,-10 q3,-4 8,-4" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/>',
+				face(0, 0, 0.85));
+		},
+		tnt: function () {
+			return box(1, 1, "#e5533d", "#8c2a1c", 6,
+				'<rect x="-18" y="6" width="36" height="10" fill="#fff3d6" stroke="#8c2a1c" stroke-width="1.2"/><text x="0" y="14.5" text-anchor="middle" font-size="9" font-weight="900" fill="#8c2a1c">TNT</text>' +
+				'<path d="M8,-19 q4,-6 9,-3" fill="none" stroke="#3a2a1a" stroke-width="2" stroke-linecap="round"/><circle class="blink" cx="17" cy="-22" r="2.6" fill="#ffd54f"/>',
+				face(0, -4, 0.8, true));
+		},
+		repair: function () {
+			return box(1, 1, "#eaf8ee", "#3f9a35", 7,
+				'<path d="M-3,-17 h6 v5 h5 v6 h-5 v5 h-6 v-5 h-5 v-6 h5z" fill="#3fbf55" stroke="#1f7a30" stroke-width="1.2" stroke-linejoin="round"/>',
+				face(0, 8, 0.75));
+		},
 		earth: function () {
 			return box(1, 1, "#9a6b43", "#5e3f25", 5,
 				'<path d="M-18.5,-13 v-3 q0,-3 3,-3 h31 q3,0 3,3 v3 q-4,5 -8,0 q-4,5 -8,0 q-4,5 -8,0 q-3,5 -7,0 q-3,3 -6,0z" fill="#63c04a" stroke="#3f9a35" stroke-width="1.2"/>' +
@@ -113,6 +136,10 @@ var Art = (function () {
 		cannon: '<rect x="-6" y="-8" width="34" height="16" rx="6" fill="url(#gMetal)" stroke="#151a2e" stroke-width="2"/><rect x="22" y="-10" width="7" height="20" rx="3" fill="#3a4050" stroke="#151a2e" stroke-width="2"/>',
 		missile: '<rect x="-8" y="-11" width="30" height="9" rx="3" fill="#5f8f4e" stroke="#2f4f27" stroke-width="2"/><rect x="-8" y="2" width="30" height="9" rx="3" fill="#5f8f4e" stroke="#2f4f27" stroke-width="2"/><path d="M22,-10 l7,3.5 l-7,3.5z M22,3 l7,3.5 l-7,3.5z" fill="#e5533d" stroke="#8c2a1c" stroke-width="1.5"/>',
 		cluster: '<path d="M-6,-9 h20 l10,-4 v26 l-10,-4 h-20z" fill="#8e6bd1" stroke="#4b3287" stroke-width="2" stroke-linejoin="round"/><circle cx="2" cy="0" r="3" fill="#ffd54f"/>',
+		laser: '<rect x="-8" y="-5" width="34" height="10" rx="4" fill="#e9eef5" stroke="#151a2e" stroke-width="2"/><rect x="2" y="-7" width="6" height="14" rx="2" fill="#5cb4ff" stroke="#151a2e" stroke-width="1.5"/><rect x="14" y="-7" width="6" height="14" rx="2" fill="#5cb4ff" stroke="#151a2e" stroke-width="1.5"/><circle cx="28" cy="0" r="4.5" fill="#ff4d6d" stroke="#151a2e" stroke-width="1.5"/>',
+		drill: '<rect x="-8" y="-8" width="20" height="16" rx="5" fill="url(#gMetal)" stroke="#151a2e" stroke-width="2"/><path d="M12,-9 L32,0 L12,9z" fill="#cfd8e3" stroke="#151a2e" stroke-width="2" stroke-linejoin="round"/><path d="M16,-7 l3,12 M22,-4.5 l2,8" stroke="#6b7686" stroke-width="2" stroke-linecap="round"/>',
+		bouncer: '<path d="M-8,-8 h16 l12,-5 v26 l-12,-5 h-16z" fill="#4caf50" stroke="#1f5f24" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="0" r="7" fill="#a5e06b" stroke="#1f5f24" stroke-width="2"/><path d="M-3,-8 v16" stroke="#ffd54f" stroke-width="3"/>',
+		flame: '<rect x="-12" y="-10" width="16" height="20" rx="6" fill="#e5533d" stroke="#8c2a1c" stroke-width="2"/><rect x="4" y="-4" width="20" height="8" rx="2" fill="url(#gMetal)" stroke="#151a2e" stroke-width="2"/><path d="M24,-6 l6,3 v6 l-6,3z" fill="#3a4050" stroke="#151a2e" stroke-width="1.5"/><path class="flame" d="M30,0 q5,-5 9,0 q-4,5 -9,0"/>',
 		mega: '<rect x="-10" y="-12" width="36" height="24" rx="9" fill="#23262f" stroke="#0c0d12" stroke-width="2.5"/><rect x="20" y="-14" width="9" height="28" rx="4" fill="#3a3f4d" stroke="#0c0d12" stroke-width="2"/><path d="M-2,-5 h10 M-2,0 h10 M-2,5 h10" stroke="#ffca28" stroke-width="2"/>'
 	};
 
@@ -135,6 +162,9 @@ var Art = (function () {
 			'<path d="M6,-5.6 q9,1 12,5.6 q-3,4.6 -12,5.6z" fill="#e5533d"/><rect x="-9" y="-6" width="4" height="12" fill="#e5533d"/>' +
 			'<path d="M-13,-3.5 h16" stroke="#fff" stroke-width="1.5" opacity=".9"/><circle cx="0" cy="0" r="2.8" fill="#7fd0ff" stroke="#333a4d" stroke-width="1.2"/></g>',
 		cluster: '<circle r="12" fill="#8e6bd1" stroke="#4b3287" stroke-width="2"/><path d="M-12,0 h24 M0,-12 v24" stroke="#ffd54f" stroke-width="3"/><circle cx="-4" cy="-5" r="3" fill="#fff" opacity=".5"/>',
+		drill: '<path d="M-12,-7 h12 L16,0 L0,7 h-12z" fill="#cfd8e3" stroke="#2a313c" stroke-width="2" stroke-linejoin="round"/><path d="M-6,-7 l3,14 M1,-6.5 l2.5,11 M7,-4 l1.5,6" stroke="#6b7686" stroke-width="2" stroke-linecap="round"/><rect x="-15" y="-5" width="4" height="10" rx="1.5" fill="#ffca28" stroke="#2a313c" stroke-width="1.2"/>',
+		bouncer: '<circle r="12" fill="#6ccf4f" stroke="#1f5f24" stroke-width="2"/><path d="M-12,0 a12,5 0 0 0 24,0" fill="none" stroke="#ffd54f" stroke-width="3"/><circle cx="-4" cy="-5" r="3" fill="#fff" opacity=".6"/>',
+		flame: '<path class="flame" d="M-4,0 q-12,-10 -24,0 q12,10 24,0z"/><circle r="10" fill="#ff8a3d" stroke="#c2410c" stroke-width="1.5"/><circle r="5.5" fill="#ffe27a"/>',
 		bomblet: '<circle r="7" fill="#b497e6" stroke="#4b3287" stroke-width="1.5"/><circle cx="-2" cy="-2" r="2" fill="#fff" opacity=".6"/>',
 		mega: '<circle r="17" fill="#23262f" stroke="#0c0d12" stroke-width="2.5"/><circle cx="-6" cy="-7" r="5" fill="#fff" opacity=".3"/><rect x="-5" y="-22" width="10" height="7" rx="2" fill="#555b6b" stroke="#0c0d12" stroke-width="1.5"/><path class="flame" d="M0,-22 q4,-6 0,-11 q-5,5 0,11"/><circle cx="-5" cy="1" r="2.5" fill="#ffca28"/><circle cx="5" cy="1" r="2.5" fill="#ffca28"/><path d="M-6,8 q6,-5 12,0" stroke="#ffca28" stroke-width="2" fill="none"/>'
 	};
@@ -153,7 +183,7 @@ var Art = (function () {
 			piece(kind, type, team || "p").replace('<g class="barrel">', '<g class="barrel" transform="rotate(-30)">') + '</svg>';
 	}
 
-	var colours = { earth: "#9a6b43", wood: "#c98a45", stone: "#9aa1ab", beam: "#c98a45", jelly: "#f56fb0", steel: "#8fa3b8", glass: "#bfeeff", flag: "#a1887f", core: "#3a4050", cannon: "#3a4050", missile: "#5f8f4e", cluster: "#8e6bd1", mega: "#23262f" };
+	var colours = { shield: "#3f5fb0", spring: "#e0b030", tnt: "#d0402c", repair: "#8fd49b", laser: "#3a4050", drill: "#3a4050", bouncer: "#3a4050", flame: "#3a4050", earth: "#9a6b43", wood: "#c98a45", stone: "#9aa1ab", beam: "#c98a45", jelly: "#f56fb0", steel: "#8fa3b8", glass: "#bfeeff", flag: "#a1887f", core: "#3a4050", cannon: "#3a4050", missile: "#5f8f4e", cluster: "#8e6bd1", mega: "#23262f" };
 
 	// ---- Scenery: a field, generated from a random function ----
 
