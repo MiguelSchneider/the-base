@@ -29,22 +29,24 @@ var CORE_HP = 100;
 // ai.layers: how many shells around its core. ai.towers: extra columns. ai.err: aiming error (fraction).
 // ai.rate: seconds between enemy shots in continuous fire.
 // mid: the construction between the bases: styles it is drawn from (mound, pyramid, towers, wall, castle),
+// land: the ground. types it is drawn from: flat, island (a ravine with a rock in the middle, where the construction stands)
+// or ravine (one wide ravine and no construction); dh: the plateaus of the two bases are raised 1..dh cells, each its own.
 // h: [min, max] height in cells, steel: share of steel blocks in walls and castles. news: pieces presented in this level.
 var LEVELS = [
 	{ name: "Primer contacto", inv: { wood: 8, cannon: 1 },
-	  ai: { blocks: { wood: 10 }, weapons: ["cannon"], layers: 1, towers: 0, err: 0.11, rate: 7 }, mid: { styles: ["mound"], h: [2, 3], steel: 0 }, news: ["wood", "cannon"] },
+	  ai: { blocks: { wood: 10 }, weapons: ["cannon"], layers: 1, towers: 0, err: 0.11, rate: 7 }, mid: { styles: ["mound"], h: [2, 3], steel: 0 }, land: { types: ["flat"], dh: 0 }, news: ["wood", "cannon"] },
 	{ name: "Piedra sobre piedra", inv: { wood: 10, stone: 4, cannon: 2 },
-	  ai: { blocks: { wood: 11, stone: 3 }, weapons: ["cannon", "cannon"], layers: 1, towers: 1, err: 0.10, rate: 6.5 }, mid: { styles: ["pyramid", "mound"], h: [3, 4], steel: 0 }, news: ["stone"] },
+	  ai: { blocks: { wood: 11, stone: 3 }, weapons: ["cannon", "cannon"], layers: 1, towers: 1, err: 0.10, rate: 6.5 }, mid: { styles: ["pyramid", "mound"], h: [3, 4], steel: 0 }, land: { types: ["island"], dh: 1 }, news: ["stone"] },
 	{ name: "Fuego a discreción", inv: { wood: 8, stone: 5, beam: 2, cannon: 1, missile: 1 },
-	  ai: { blocks: { wood: 12, stone: 6 }, weapons: ["cannon", "missile"], layers: 2, towers: 1, err: 0.09, rate: 6 }, mid: { styles: ["mound", "towers"], h: [3, 5], steel: 0 }, news: ["beam", "missile"] },
+	  ai: { blocks: { wood: 12, stone: 6 }, weapons: ["cannon", "missile"], layers: 2, towers: 1, err: 0.09, rate: 6 }, mid: { styles: ["mound", "towers"], h: [3, 5], steel: 0 }, land: { types: ["island", "flat"], dh: 2 }, news: ["beam", "missile"] },
 	{ name: "Castillo de gelatina", inv: { wood: 8, stone: 6, beam: 2, jelly: 4, flag: 1, cannon: 1, missile: 2 },
-	  ai: { blocks: { wood: 9, stone: 8, jelly: 4, flag: 1 }, weapons: ["cannon", "missile", "missile"], layers: 2, towers: 1, err: 0.085, rate: 5.5 }, mid: { styles: ["towers", "pyramid"], h: [4, 6], steel: 0 }, news: ["jelly", "flag"] },
+	  ai: { blocks: { wood: 9, stone: 8, jelly: 4, flag: 1 }, weapons: ["cannon", "missile", "missile"], layers: 2, towers: 1, err: 0.085, rate: 5.5 }, mid: { styles: ["towers", "pyramid"], h: [4, 6], steel: 0 }, land: { types: ["ravine"], dh: 2 }, news: ["jelly", "flag"] },
 	{ name: "Nervios de acero", inv: { wood: 8, stone: 6, beam: 3, jelly: 3, steel: 3, flag: 1, cannon: 1, missile: 1, cluster: 1 },
-	  ai: { blocks: { wood: 9, stone: 10, jelly: 4, steel: 3, flag: 1 }, weapons: ["missile", "cluster", "cannon"], layers: 2, towers: 2, err: 0.08, rate: 5 }, mid: { styles: ["wall", "castle"], h: [5, 7], steel: 0.05 }, news: ["steel", "cluster"] },
+	  ai: { blocks: { wood: 9, stone: 10, jelly: 4, steel: 3, flag: 1 }, weapons: ["missile", "cluster", "cannon"], layers: 2, towers: 2, err: 0.08, rate: 5 }, mid: { styles: ["wall", "castle"], h: [5, 7], steel: 0.05 }, land: { types: ["island"], dh: 3 }, news: ["steel", "cluster"] },
 	{ name: "Palacio de cristal", inv: { wood: 8, stone: 7, beam: 3, jelly: 4, steel: 4, glass: 5, flag: 2, cannon: 1, missile: 2, cluster: 1 },
-	  ai: { blocks: { wood: 9, stone: 10, jelly: 5, steel: 5, glass: 3, flag: 1 }, weapons: ["missile", "missile", "cluster"], layers: 2, towers: 2, err: 0.07, rate: 4.5 }, mid: { styles: ["castle", "towers"], h: [6, 8], steel: 0.1 }, news: ["glass"] },
+	  ai: { blocks: { wood: 9, stone: 10, jelly: 5, steel: 5, glass: 3, flag: 1 }, weapons: ["missile", "missile", "cluster"], layers: 2, towers: 2, err: 0.07, rate: 4.5 }, mid: { styles: ["castle", "towers"], h: [6, 8], steel: 0.1 }, land: { types: ["island", "ravine"], dh: 3 }, news: ["glass"] },
 	{ name: "El Bombazo", inv: { wood: 8, stone: 8, beam: 3, jelly: 5, steel: 5, glass: 4, flag: 2, cannon: 1, missile: 1, cluster: 1, mega: 1 },
-	  ai: { blocks: { wood: 9, stone: 12, jelly: 5, steel: 7, glass: 2, flag: 1 }, weapons: ["missile", "cluster", "mega"], layers: 3, towers: 2, err: 0.065, rate: 4 }, mid: { styles: ["wall", "castle"], h: [7, 9], steel: 0.15 }, news: ["mega"] },
+	  ai: { blocks: { wood: 9, stone: 12, jelly: 5, steel: 7, glass: 2, flag: 1 }, weapons: ["missile", "cluster", "mega"], layers: 3, towers: 2, err: 0.065, rate: 4 }, mid: { styles: ["wall", "castle"], h: [7, 9], steel: 0.15 }, land: { types: ["island"], dh: 3 }, news: ["mega"] },
 	{ name: "La gran batalla", inv: { wood: 8, stone: 10, beam: 4, jelly: 6, steel: 7, glass: 5, flag: 3, cannon: 1, missile: 2, cluster: 1, mega: 1 },
-	  ai: { blocks: { wood: 9, stone: 14, jelly: 6, steel: 10, glass: 3, flag: 2 }, weapons: ["missile", "missile", "cluster", "mega"], layers: 3, towers: 3, err: 0.06, rate: 3.5 }, mid: { styles: ["castle", "wall"], h: [8, 10], steel: 0.2 }, news: [] }
+	  ai: { blocks: { wood: 9, stone: 14, jelly: 6, steel: 10, glass: 3, flag: 2 }, weapons: ["missile", "missile", "cluster", "mega"], layers: 3, towers: 3, err: 0.06, rate: 3.5 }, mid: { styles: ["castle", "wall"], h: [8, 10], steel: 0.2 }, land: { types: ["island", "ravine"], dh: 3 }, news: [] }
 ];

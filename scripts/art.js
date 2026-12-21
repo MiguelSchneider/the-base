@@ -182,10 +182,35 @@ var Art = (function () {
 			'<path d="M0,-95 l26,40 h-14 l20,34 h-64 l20,-34 h-14z" fill="' + dark + '"/></g>';
 	}
 
-	// hill: function(xMetres) -> height in metres. groundY in px.
-	function scenery(rnd, theme, hill, groundY) {
+	// A ravine seen from the front, between x0 and x1 (px): the wall at the back, in shade, a waterfall coming
+	// down it from the level of the valley (G) and the river at the bottom. c tints a colour (the hour of the day).
+	function ravine(x0, x1, G, c, rnd) {
+		c = c || function (h) { return h; };
+		var w = x1 - x0, ww = Math.min(150, w * 0.62), cx = (x0 + x1) / 2, fx = cx - ww / 2, s = "", i;
+		s += '<rect x="' + x0 + '" y="' + (G - 2) + '" width="' + w + '" height="' + (902 - G) + '" fill="' + c("#3b302a") + '"/>';
+		for (i = 0; i < w / 14; i++) {
+			var rx = x0 + rnd() * w, ry = G + 6 + rnd() * (860 - G), rw = 14 + rnd() * 30;
+			s += '<path d="M' + rx.toFixed(0) + ',' + ry.toFixed(0) + ' h' + rw.toFixed(0) + '" stroke="' + c(rnd() < 0.5 ? "#54463c" : "#2b221d") + '" stroke-width="' + (3 + rnd() * 4).toFixed(0) + '" stroke-linecap="round"/>';
+		}
+		s += '<rect x="' + fx + '" y="' + (G - 8) + '" width="' + ww + '" height="' + (890 - G) + '" rx="6" fill="' + c("#4aa8ea") + '"/>' +
+			'<rect x="' + (fx + ww * 0.12) + '" y="' + (G - 8) + '" width="' + ww * 0.3 + '" height="' + (890 - G) + '" fill="' + c("#8fd0fa") + '" opacity=".7"/>';
+		for (i = 0; i < Math.max(3, ww / 22); i++) {
+			var lx = fx + 6 + rnd() * (ww - 12);
+			s += '<path class="fall" style="animation-delay:' + (-rnd()).toFixed(2) + 's" d="M' + lx.toFixed(0) + ',' + (G - 4) + ' V884" stroke="#fff" stroke-width="' + (2 + rnd() * 3).toFixed(1) + '" stroke-linecap="round" opacity="' + (0.5 + rnd() * 0.4).toFixed(2) + '"/>';
+		}
+		s += '<ellipse cx="' + cx + '" cy="' + (G - 6) + '" rx="' + (ww / 2 + 4) + '" ry="6" fill="' + c("#e6f6ff") + '"/>' +
+			'<rect x="' + x0 + '" y="872" width="' + w + '" height="30" fill="' + c("#2f86cf") + '"/>' +
+			'<path class="flow" d="M' + x0 + ',880 H' + x1 + '" stroke="#fff" stroke-width="2.5" stroke-dasharray="14 22" opacity=".6"/>';
+		for (i = 0; i < ww / 16; i++)
+			s += '<circle class="foam" style="animation-delay:' + (-rnd() * 1.2).toFixed(2) + 's" cx="' + (fx - 6 + rnd() * (ww + 12)).toFixed(0) + '" cy="' + (866 + rnd() * 10).toFixed(0) + '" r="' + (7 + rnd() * 9).toFixed(0) + '" fill="#fff" opacity=".85"/>';
+		return s;
+	}
+
+	// land: { segs: [{x0, x1, h}], gaps: [{x0, x1}] } in metres (see genLand in game.js). groundY in px.
+	function scenery(rnd, theme, land, groundY) {
 		var t = themes[theme % themes.length], s = "", i, x;
-		if (api.style === "pro") return api.pro.scenery(rnd, t, groundY);
+		if (api.style === "pro") return api.pro.scenery(rnd, t, groundY, land);
+		function topAt(px) { for (var q = 0; q < land.segs.length; q++) if (px >= land.segs[q].x0 * S && px <= land.segs[q].x1 * S) return groundY - land.segs[q].h * S; return null; }
 		s += '<defs><linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + t.sky[0] + '"/><stop offset="1" stop-color="' + t.sky[1] + '"/></linearGradient>' +
 			'<linearGradient id="gSoil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + t.soil[0] + '"/><stop offset="1" stop-color="' + t.soil[1] + '"/></linearGradient></defs>';
 		s += '<rect x="-60" y="-60" width="1720" height="1020" fill="url(#gSky)"/>';
@@ -206,28 +231,26 @@ var Art = (function () {
 			x = rnd() * 1600;
 			s += rnd() < 0.5 ? tree(x, groundY + 2, 0.7 + rnd() * 0.5, t.grass, t.grassDark) : pine(x, groundY + 2, 0.8 + rnd() * 0.5, t.grassDark);
 		}
-		// The hill between the bases (the same outline Box2D gets)
-		var d = "", top = "";
-		for (x = 13.5; x <= 26.5; x += 0.25) {
-			var p = (x * S).toFixed(1) + "," + (groundY - hill(x) * S).toFixed(1);
-			d += (d ? " L" : "M") + p;
-		}
-		top = d;
-		s += '<path d="' + d + ' L1060,' + (groundY + 30) + ' L540,' + (groundY + 30) + ' Z" fill="url(#gSoil)"/>' +
-			'<path d="' + top + '" fill="none" stroke="' + t.grassDark + '" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>' +
-			'<path d="' + top + '" fill="none" stroke="' + t.grass + '" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,-3)"/>';
-		// The ground
-		s += '<rect x="-60" y="' + groundY + '" width="1720" height="260" fill="url(#gSoil)"/>' +
-			'<rect x="-60" y="' + (groundY - 2) + '" width="1720" height="16" rx="6" fill="' + t.grassDark + '"/>' +
-			'<rect x="-60" y="' + (groundY - 5) + '" width="1720" height="11" rx="5" fill="' + t.grass + '"/>';
+		// The ground: ravines first, then each plateau with its grass
+		land.gaps.forEach(function (g) { s += ravine(g.x0 * S, g.x1 * S, groundY, null, rnd); });
+		land.segs.forEach(function (g) {
+			var x0 = g.x0 * S, w = (g.x1 - g.x0) * S, top = groundY - g.h * S;
+			s += '<rect x="' + x0 + '" y="' + top + '" width="' + w + '" height="' + (902 - top) + '" fill="url(#gSoil)"/>' +
+				'<rect x="' + x0 + '" y="' + top + '" width="' + w + '" height="' + (902 - top) + '" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5"/>' +
+				'<rect x="' + (x0 - 4) + '" y="' + (top - 2) + '" width="' + (w + 8) + '" height="16" rx="6" fill="' + t.grassDark + '"/>' +
+				'<rect x="' + (x0 - 4) + '" y="' + (top - 5) + '" width="' + (w + 8) + '" height="11" rx="5" fill="' + t.grass + '"/>';
+		});
 		for (i = 0; i < 26; i++) {
 			x = rnd() * 1600;
 			var y = groundY + 30 + rnd() * 100;
+			if (topAt(x) === null || topAt(x + 18) === null || topAt(x - 18) === null) continue;
 			s += '<ellipse cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" rx="' + (6 + rnd() * 12).toFixed(0) + '" ry="' + (3 + rnd() * 5).toFixed(0) + '" fill="#000" opacity=".12"/>';
 		}
 		for (i = 0; i < 40; i++) {
 			x = rnd() * 1600;
-			var gy = groundY - hill(x / S) * S - 5;
+			var gy = topAt(x);
+			if (gy === null) { rnd(); continue; }
+			gy -= 5;
 			if (rnd() < 0.35) {
 				var c = ["#ffffff", "#ffd54f", "#ff8fb3", "#b39ddb"][Math.floor(rnd() * 4)];
 				s += '<path d="M' + x.toFixed(0) + ',' + gy.toFixed(0) + ' v-9" stroke="' + t.grassDark + '" stroke-width="2"/><circle cx="' + x.toFixed(0) + '" cy="' + (gy - 10).toFixed(0) + '" r="3.5" fill="' + c + '"/><circle cx="' + x.toFixed(0) + '" cy="' + (gy - 10).toFixed(0) + '" r="1.3" fill="#ffb300"/>';
@@ -238,7 +261,7 @@ var Art = (function () {
 	}
 
 	// style: "toon" (the pictures of this file) or "pro" (art-pro.js)
-	var api = { S: S, style: "toon", pro: null, defs: defs, piece: piece, icon: icon, proj: projArt, scenery: scenery, themes: themes,
+	var api = { S: S, style: "toon", pro: null, defs: defs, piece: piece, icon: icon, proj: projArt, scenery: scenery, ravine: ravine, themes: themes,
 		colour: function (type) { return (api.style === "pro" ? api.pro.colours : colours)[type]; } };
 	return api;
 })();

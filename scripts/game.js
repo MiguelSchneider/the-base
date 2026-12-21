@@ -9,7 +9,7 @@ var b2Vec2 = Box2D.Common.Math.b2Vec2, b2World = Box2D.Dynamics.b2World, b2BodyD
 	b2ContactListener = Box2D.Dynamics.b2ContactListener;
 
 var S = 40;            // pixels per metre
-var GROUND = 19;       // y of the ground (metres from the top)
+var GROUND = 18;       // y of the ground (metres from the top)
 var ZONE_W = 12, ZONE_H = 11; // the grid a base is built in (cells)
 var ZP = 1, ZE = 27;   // x where the player's and the enemy's grid start
 var ZM = 14;           // x where the grid of the construction between them starts (team "n", neutral)
@@ -68,13 +68,28 @@ function kindOf(type) { return type === "core" ? "core" : BLOCKS[type] ? "block"
 function sizeOf(p) { return p.kind === "core" ? [2, 2] : p.kind === "block" ? [BLOCKS[p.type].w, BLOCKS[p.type].h] : [1, 1]; }
 function nameOf(type) { return (BLOCKS[type] || WEAPONS[type]).name; }
 
-function hillAt(x) {
-	var h = G.hill, s = 0, u;
-	if (!h) return 0;
-	u = (x - h.cx) / h.half; if (Math.abs(u) < 1) s += h.H * Math.pow(Math.cos(u * Math.PI / 2), 2);
-	u = (x - h.cx2) / h.half2; if (Math.abs(u) < 1) s += h.H2 * Math.pow(Math.cos(u * Math.PI / 2), 2);
-	return s;
+// The ground: plateaus (segs, x in metres, h = height above GROUND) with ravines between them (gaps).
+// Each base stands on its own plateau; the construction in the middle, on the rock in the ravine.
+function genLand(n, rnd) {
+	var cfg = LEVELS[n].land, type = cfg.types[Math.floor(rnd() * cfg.types.length)], L = { type: type, p: 0, e: 0, m: 0, mx: ZM, mw: ZONE_W };
+	if (type === "flat") { L.segs = [{ x0: -2, x1: 42, h: 0 }]; L.gaps = []; return L; }
+	L.p = 1 + Math.floor(rnd() * cfg.dh); L.e = 1 + Math.floor(rnd() * cfg.dh);   // at least one cell up, so the ravine has depth
+	L.segs = [{ x0: -2, x1: 13.5, h: L.p }, { x0: 26.5, x1: 42, h: L.e }];
+	if (type === "island") {
+		L.m = Math.floor(rnd() * 3); L.mx = 16; L.mw = 8;
+		L.segs.splice(1, 0, { x0: 16, x1: 24, h: L.m });
+		L.gaps = [{ x0: 13.5, x1: 16 }, { x0: 24, x1: 26.5 }];
+	} else { L.mw = 0; L.gaps = [{ x0: 13.5, x1: 26.5 }]; }
+	return L;
 }
+var PIT = 40;   // "ground" under a ravine: far below the screen
+function groundAt(x) {
+	var segs = G.land ? G.land.segs : [], i;
+	for (i = 0; i < segs.length; i++) if (x >= segs[i].x0 && x <= segs[i].x1) return GROUND - segs[i].h;
+	return segs.length ? PIT : GROUND;
+}
+// y of the ground under the grid that starts at zx
+function baseY(zx) { var L = G.land; return GROUND - (!L ? 0 : zx === ZP ? L.p : zx === ZE ? L.e : L.m); }
 
 function toast(text, small) {
 	var t = $("toast");
@@ -207,9 +222,9 @@ function openLevel(n, keep) {
 	G.level = n;
 	if (!keep) G.seed = (Math.random() * 1e9) | 0;
 	var rnd = rng(G.seed), L = LEVELS[n];
-	G.hill = null;
-	G.middle = genMiddle(n, rnd);
-	layers.scenery.innerHTML = Art.scenery(rnd, Math.floor(rnd() * Art.themes.length), hillAt, GROUND * S);
+	G.land = genLand(n, rnd);
+	G.middle = G.land.mw ? genMiddle(n, rnd, G.land.mw) : [];
+	layers.scenery.innerHTML = Art.scenery(rnd, Math.floor(rnd() * Art.themes.length), G.land, GROUND * S);
 	G.enemy = genEnemy(n, rnd);
 	G.pieces = loadLayout(n);
 	G.sel = null; G.drag = null;
@@ -300,12 +315,12 @@ function genEnemy(n, rnd) {
 
 // The construction between the bases: neutral blocks that both sides can knock down.
 // Mounds and pyramids are earth; towers, walls and castles are masonry.
-function genMiddle(n, rnd) {
+function genMiddle(n, rnd, W) {
 	var cfg = LEVELS[n].mid, style = cfg.styles[Math.floor(rnd() * cfg.styles.length)];
-	var H = Math.round(cfg.h[0] + rnd() * (cfg.h[1] - cfg.h[0])), mid = 5.5 + (rnd() - 0.5) * 2, list = [], best = 0, c, r;
+	var H = Math.round(cfg.h[0] + rnd() * (cfg.h[1] - cfg.h[0])), mid = (W - 1) / 2 + (rnd() - 0.5) * W / 6, list = [], best = 0, c, r;
 	var natural = style === "mound" || style === "pyramid";
-	for (c = 0; c < ZONE_W; c++) {
-		var u = Math.abs(c - mid), h;
+	for (c = 0; c < W; c++) {
+		var u = Math.abs(c - mid) * ZONE_W / W, h;   // the shapes are written for a full grid
 		if (style === "mound") h = Math.round(H * Math.pow(Math.cos(Math.min(1, u / 6) * Math.PI / 2), 2));
 		else if (style === "pyramid") h = Math.round(H - u * H / 5);
 		else if (style === "towers") h = Math.abs(u - 3) < 1 ? H : u < 3 ? Math.max(1, Math.round(H / 3)) : 0;
@@ -395,7 +410,7 @@ function computeBeauty(list) {
 
 function piecePos(p, zx) {
 	var s = sizeOf(p);
-	return { x: zx + p.c + s[0] / 2, y: GROUND - p.r - s[1] / 2 };
+	return { x: zx + p.c + s[0] / 2, y: baseY(zx) - p.r - s[1] / 2 };
 }
 function staticPiece(p, team, zx) {
 	var e = el(Art.piece(p.kind, p.type, team)), pos = piecePos(p, zx), barrel = e.querySelector(".barrel");
@@ -405,13 +420,13 @@ function staticPiece(p, team, zx) {
 }
 
 function drawZone() {
-	var x = ZP * S, y = (GROUND - ZONE_H) * S, w = ZONE_W * S, h = ZONE_H * S, s = "";
+	var x = ZP * S, y = (baseY(ZP) - ZONE_H) * S, ye = (baseY(ZE) - ZONE_H) * S, w = ZONE_W * S, h = ZONE_H * S, s = "";
 	s += '<rect class="area" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10"/>';
 	for (var c = 1; c < ZONE_W; c++) for (var r = 1; r < ZONE_H; r++)
 		s += '<circle class="dot" cx="' + (x + c * S) + '" cy="' + (y + r * S) + '" r="1.6"/>';
 	s += '<text x="' + (x + w / 2) + '" y="' + (y - 12) + '">TU ZONA</text>';
-	s += '<rect class="enemyArea" x="' + ZE * S + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10"/>';
-	s += '<text x="' + (ZE * S + w / 2) + '" y="' + (y - 12) + '">BASE ENEMIGA</text><g id="ghost"></g>';
+	s += '<rect class="enemyArea" x="' + ZE * S + '" y="' + ye + '" width="' + w + '" height="' + h + '" rx="10"/>';
+	s += '<text x="' + (ZE * S + w / 2) + '" y="' + (ye - 12) + '">BASE ENEMIGA</text><g id="ghost"></g>';
 	layers.zone.innerHTML = s;
 }
 
@@ -425,7 +440,7 @@ function drawBuild() {
 		layers.bodies.appendChild(e);
 	});
 	G.enemy.forEach(function (p) { layers.bodies.appendChild(staticPiece(p, "e", ZE)); });
-	G.middle.forEach(function (p) { layers.bodies.appendChild(staticPiece(p, "n", ZM)); });
+	G.middle.forEach(function (p) { layers.bodies.appendChild(staticPiece(p, "n", G.land.mx)); });
 	var b = computeBeauty(G.pieces), f = "Belleza ";
 	for (var i = 0; i < 3; i++) f += '<span class="f' + (b.flowers > i ? " on" : "") + '">🌸</span>';
 	$("beauty").innerHTML = f;
@@ -538,7 +553,7 @@ function svgPoint(e) {
 	var r = svg.getBoundingClientRect();
 	return { x: (e.clientX - r.left) / r.width * 1600, y: (e.clientY - r.top) / r.height * 900 };
 }
-function cellAt(pt) { return { c: Math.floor(pt.x / S - ZP), r: Math.floor(GROUND - pt.y / S) }; }
+function cellAt(pt) { return { c: Math.floor(pt.x / S - ZP), r: Math.floor(baseY(ZP) - pt.y / S) }; }
 
 function showGhost(p, c, r, ok) {
 	var g = $("ghost");
@@ -649,7 +664,7 @@ function startBattle() {
 	buildWorld();
 	G.pieces.forEach(function (p) { spawnPiece(p, "p", ZP); });
 	G.enemy.forEach(function (p) { spawnPiece(p, "e", ZE); });
-	G.middle.forEach(function (p) { spawnPiece(p, "n", ZM); });
+	G.middle.forEach(function (p) { spawnPiece(p, "n", G.land.mx); });
 	G.phase = "settle"; G.pt = 0; G.armed = false; G.over = null; G.turnNo = 0;
 	$("turn").textContent = "¡Preparados!";
 	$("hint").textContent = "";
@@ -664,15 +679,12 @@ function buildWorld() {
 	ground.SetUserData({ kind: "ground" });
 	fd.friction = 0.8; fd.restitution = 0.1;
 	fd.shape = new b2PolygonShape();
-	fd.shape.SetAsOrientedBox(60, 2, new b2Vec2(20, GROUND + 2), 0);
-	ground.CreateFixture(fd);
-	for (x = 13.5; x < 26.5; x += 0.5) {
-		var h0 = Math.max(hillAt(x), 0.02), h1 = Math.max(hillAt(x + 0.5), 0.02);
-		if (h0 < 0.03 && h1 < 0.03) continue;
+	G.land.segs.forEach(function (g) {
+		var x0 = g.x0 < 0 ? -40 : g.x0, x1 = g.x1 > 40 ? 80 : g.x1, hh = (8 + g.h) / 2;
 		fd.shape = new b2PolygonShape();
-		fd.shape.SetAsArray([new b2Vec2(x, GROUND + 0.5), new b2Vec2(x, GROUND - h0), new b2Vec2(x + 0.5, GROUND - h1), new b2Vec2(x + 0.5, GROUND + 0.5)], 4);
+		fd.shape.SetAsOrientedBox((x1 - x0) / 2, hh, new b2Vec2((x0 + x1) / 2, GROUND - g.h + hh), 0);
 		ground.CreateFixture(fd);
-	}
+	});
 
 	var L = new b2ContactListener();
 	// A shot only ignores the weapon that fired it (while it leaves the barrel); shards never stop a shot
@@ -915,7 +927,7 @@ function boomFx(x, y, R) {
 	Sfx.boom(Math.min(1, R / 4));
 	if (R >= 3.5) { pop(px, py - 40, "¡BUM!", "big"); flash(0.5); }
 	// A scorch mark where it went off near the ground
-	var gy = GROUND - hillAt(x);
+	var gy = groundAt(x);
 	if (Math.abs(y - gy) < 1.3 && layers.decals.childNodes.length < 40)
 		layers.decals.appendChild(el('<ellipse cx="' + px + '" cy="' + (gy * S + 3) + '" rx="' + R * 11 + '" ry="' + (3 + R * 2) + '" fill="#000" opacity=".28"/>'));
 }
@@ -958,7 +970,7 @@ function updateProjs() {
 	G.projs.slice().forEach(function (b) {
 		var d = b.GetUserData(), p = b.GetPosition(), v = b.GetLinearVelocity(), k;
 		d.age++; d.grace--;
-		if (p.x < -8 || p.x > 48 || p.y > GROUND + 8) return removeProj(b);
+		if (p.x < -8 || p.x > 48 || p.y > GROUND + 5) return removeProj(b);
 		if (d.boom) {
 			var x = p.x, y = p.y;
 			removeProj(b);
@@ -1073,7 +1085,7 @@ function drawAim() {
 				land = { x: px, y: py };
 			} else { px = x; py = y; }
 		}
-		if (x < -6 || x > 46 || y > GROUND + 2) break;
+		if (x < -6 || x > 46 || y > 23) break;
 		if (i % 3 === 0 && !land) h += '<circle class="dotp" cx="' + (x * S).toFixed(1) + '" cy="' + (y * S).toFixed(1) + '" r="' + (i < 60 ? 5.5 - i * 0.04 : 3.1).toFixed(1) + '" opacity="' + (i < 60 ? 1 : 0.8) + '"/>';
 	}
 	if (land) h += '<g class="landing" transform="translate(' + (land.x * S).toFixed(1) + ',' + (land.y * S).toFixed(1) + ')"><circle r="15"/><circle r="5" class="c"/><path d="M-23,0 h13 M10,0 h13 M0,-23 v13 M0,10 v13"/></g>';
@@ -1117,7 +1129,7 @@ function clearPath(self, o, th, v, dx, mode, margin) {
 	});
 	for (var i = 1; i <= 90; i++) {
 		var tt = T * i / 91, x = o.x - v * Math.cos(th) * tt, y = o.y - v * Math.sin(th) * tt + GRAV * tt * tt / 2;
-		if (y > GROUND - margin) return false;
+		if (y > groundAt(x) - margin) return false;
 		for (var k = 0; k < solid.length; k++) {
 			var p = solid[k].GetPosition(), d = solid[k].GetUserData();
 			if (Math.abs(p.x - x) < d.w / 2 + margin && Math.abs(p.y - y) < d.h / 2 + margin) return false;
@@ -1279,7 +1291,8 @@ function step() {
 		if (G.t % 10 === 0)
 			G.bodies.slice().forEach(function (b) {
 				var p = b.GetPosition(), d = b.GetUserData(), half = Math.max(d.w, d.h) / 2;
-				if ((p.y > GROUND + 6 || p.x < -half || p.x > 1600 / S + half) && !d.dead) { d.dead = true; G.dead.push(b); }
+				if (p.y > 22.3 && !d.dead) puff(p.x, 21.9, 8, "#d6f1ff", 3, 16);   // into the water of the ravine
+				if ((p.y > 22.3 || p.x < -half || p.x > 1600 / S + half) && !d.dead) { d.dead = true; G.dead.push(b); }
 			});
 		if (!G.over) phaseLogic();
 	}
@@ -1374,7 +1387,7 @@ window.addEventListener("keydown", function (e) {
 });
 
 // For testing from the console
-window.Base = { G: G, genEnemy: genEnemy, genMiddle: genMiddle, rng: rng, openLevel: openLevel, startBattle: startBattle, step: step, fire: fire, weapons: weapons, coreOf: coreOf, aiSolve: aiSolve };
+window.Base = { G: G, groundAt: groundAt, genEnemy: genEnemy, genMiddle: genMiddle, rng: rng, openLevel: openLevel, startBattle: startBattle, step: step, fire: fire, weapons: weapons, coreOf: coreOf, aiSolve: aiSolve };
 
 fit();
 showMenu();

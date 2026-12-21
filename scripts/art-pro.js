@@ -157,7 +157,7 @@ Art.pro = (function () {
 
 	function f0(n) { return n.toFixed(0); }
 
-	function scenery(rnd, t, groundY) {
+	function scenery(rnd, t, groundY, land) {
 		var tint = TINTS[t.name] || TINTS.day, sky = SKIES[t.name] || SKIES.day, G = groundY, s = "", i, x, y;
 		function c(hex) {
 			var n = parseInt(hex.slice(1), 16);
@@ -327,38 +327,55 @@ Art.pro = (function () {
 		s += wood(h3, 6, 12, 0.6, c("#2f8a40"), c("#1c6130"), 150);
 		s += h4.path + wood(h4, 4, 7, 0.85, c("#2c8038"), c("#17552a"), 520);
 
-		// The ledge: a rock face of fitted stones, a layer of earth and the grass on top
-		s += '<rect x="-60" y="' + G + '" width="1720" height="260" fill="url(#gCliff)"/>';
+		// The land: ravines at the back, then the plateaus. A plateau is a rock face of fitted stones
+		// (drawn once over everything and cut to the plateaus), a layer of earth and the grass on top.
+		var segs = land.segs.map(function (g) { return { x0: g.x0 * 40, x1: g.x1 * 40, top: G - g.h * 40 }; }), high = G;
+		function topAt(px) { for (var q = 0; q < segs.length; q++) if (px >= segs[q].x0 && px <= segs[q].x1) return segs[q].top; return null; }
+		segs.forEach(function (g) { high = Math.min(high, g.top); });
+		land.gaps.forEach(function (g) { s += Art.ravine(g.x0 * 40, g.x1 * 40, G, c, rnd); });
+		s += '<defs><clipPath id="clipLand">' + segs.map(function (g) { return '<rect x="' + g.x0 + '" y="' + g.top + '" width="' + (g.x1 - g.x0) + '" height="' + (902 - g.top) + '"/>'; }).join("") + '</clipPath></defs><g clip-path="url(#clipLand)">';
+		s += '<rect x="-80" y="' + high + '" width="1760" height="' + (902 - high) + '" fill="url(#gCliff)"/>';
 		var greys = ["#9a8f84", "#857a70", "#a89c8e", "#6f655c", "#b3a698"];
-		for (y = G + 20; y < 900; y += 30 + rnd() * 8) {
+		for (y = high + 20; y < 900; y += 30 + rnd() * 8) {
 			x = -40 - rnd() * 40;
 			while (x < 1640) {
 				var w = 44 + rnd() * 66, hh = 26 + rnd() * 8, k = 6 + rnd() * 6, fy = y + rnd() * 5;
-				s += '<path d="M' + f0(x + k) + ',' + f0(fy) + ' h' + f0(w - 2 * k) + ' l' + f0(k) + ',' + f0(k * 0.8) + ' v' + f0(hh - k * 1.6) + ' l' + f0(-k) + ',' + f0(k * 0.8) + ' h' + f0(-(w - 2 * k)) + ' l' + f0(-k) + ',' + f0(-k * 0.8) + ' v' + f0(-(hh - k * 1.6)) + 'z" fill="' + c(greys[Math.floor(rnd() * greys.length)]) + '" stroke="' + c("#2e2622") + '" stroke-width="2" stroke-linejoin="round"/>' +
-					'<path d="M' + f0(x + k + 2) + ',' + f0(fy + 3) + ' h' + f0(w - 2 * k - 6) + '" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".28"/>';
+				if (topAt(x) !== null || topAt(x + w) !== null)
+					s += '<path d="M' + f0(x + k) + ',' + f0(fy) + ' h' + f0(w - 2 * k) + ' l' + f0(k) + ',' + f0(k * 0.8) + ' v' + f0(hh - k * 1.6) + ' l' + f0(-k) + ',' + f0(k * 0.8) + ' h' + f0(-(w - 2 * k)) + ' l' + f0(-k) + ',' + f0(-k * 0.8) + ' v' + f0(-(hh - k * 1.6)) + 'z" fill="' + c(greys[Math.floor(rnd() * greys.length)]) + '" stroke="' + c("#2e2622") + '" stroke-width="2" stroke-linejoin="round"/>' +
+						'<path d="M' + f0(x + k + 2) + ',' + f0(fy + 3) + ' h' + f0(w - 2 * k - 6) + '" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".28"/>';
 				x += w + 3;
 			}
 		}
-		s += '<rect x="-60" y="' + G + '" width="1720" height="160" fill="url(#gDepth)"/><rect x="-60" y="' + G + '" width="1720" height="20" fill="' + c("#5a3f2a") + '"/>';
-		var edge = "M-60," + (G - 6);
-		for (x = -60; x < 1660;) { var bw = 14 + rnd() * 16, bd = 8 + rnd() * 12; edge += " q" + f0(bw / 2) + "," + f0(bd * 2) + " " + f0(bw) + ",0"; x += bw; }
-		s += '<path d="' + edge + ' V' + (G - 8) + ' H-60Z" fill="' + c("#3f9a35") + '" stroke="' + c("#2a6e24") + '" stroke-width="2"/>' +
-			'<rect x="-60" y="' + (G - 7) + '" width="1720" height="10" rx="4" fill="' + c("#6fd04a") + '"/>' +
-			'<rect x="-60" y="' + (G - 7) + '" width="1720" height="3" fill="' + c("#b6f07a") + '" opacity=".8"/>';
+		s += '</g>';
+		segs.forEach(function (g) {
+			var w = g.x1 - g.x0, T = g.top;
+			s += '<rect x="' + g.x0 + '" y="' + T + '" width="' + w + '" height="160" fill="url(#gDepth)"/>';
+			// the faces that look into a ravine are in shade
+			if (g.x0 > 0) s += '<rect x="' + g.x0 + '" y="' + T + '" width="16" height="' + (902 - T) + '" fill="#000" opacity=".3"/>';
+			if (g.x1 < 1600) s += '<rect x="' + (g.x1 - 16) + '" y="' + T + '" width="16" height="' + (902 - T) + '" fill="#000" opacity=".3"/>';
+			s += '<rect x="' + g.x0 + '" y="' + T + '" width="' + w + '" height="20" fill="' + c("#5a3f2a") + '"/>';
+			var edge = "M" + (g.x0 - 5) + "," + (T - 6);
+			for (x = g.x0 - 5; x < g.x1 + 5;) { var bw = Math.min(14 + rnd() * 16, g.x1 + 6 - x), bd = 8 + rnd() * 12; edge += " q" + f0(bw / 2) + "," + f0(bd * 2) + " " + f0(bw) + ",0"; x += bw; }
+			s += '<path d="' + edge + ' V' + (T - 8) + ' H' + (g.x0 - 5) + 'Z" fill="' + c("#3f9a35") + '" stroke="' + c("#2a6e24") + '" stroke-width="2"/>' +
+				'<rect x="' + (g.x0 - 5) + '" y="' + (T - 7) + '" width="' + (w + 10) + '" height="10" rx="4" fill="' + c("#6fd04a") + '"/>' +
+				'<rect x="' + (g.x0 - 5) + '" y="' + (T - 7) + '" width="' + (w + 10) + '" height="3" rx="1.5" fill="' + c("#b6f07a") + '" opacity=".8"/>';
+		});
 		// Tufts and flowers everywhere; bushes and the big pines only where nothing is built
 		for (i = 0; i < 60; i++) {
 			x = rnd() * 1600;
-			if (rnd() < 0.4) {
+			var T = topAt(x), isFlower = rnd() < 0.4;
+			if (isFlower) {
 				var fc = c(["#ffffff", "#ffd54f", "#ff7fb0", "#ff7fb0", "#c9a0ff"][Math.floor(rnd() * 5)]), fh = 9 + rnd() * 9;
-				s += '<path d="M' + f0(x) + ',' + (G - 5) + ' v' + f0(-fh) + '" stroke="' + c("#2a6e24") + '" stroke-width="2"/><circle cx="' + f0(x) + '" cy="' + f0(G - 6 - fh) + '" r="3.4" fill="' + fc + '"/><circle cx="' + f0(x) + '" cy="' + f0(G - 6 - fh) + '" r="1.3" fill="' + c("#ffb300") + '"/>';
-			} else
-				s += '<path d="M' + f0(x) + ',' + (G - 5) + ' l-4,-9 M' + f0(x) + ',' + (G - 5) + ' l1,-13 M' + f0(x) + ',' + (G - 5) + ' l5,-8" stroke="' + c("#3f9a35") + '" stroke-width="2" stroke-linecap="round"/>';
+				if (T !== null) s += '<path d="M' + f0(x) + ',' + (T - 5) + ' v' + f0(-fh) + '" stroke="' + c("#2a6e24") + '" stroke-width="2"/><circle cx="' + f0(x) + '" cy="' + f0(T - 6 - fh) + '" r="3.4" fill="' + fc + '"/><circle cx="' + f0(x) + '" cy="' + f0(T - 6 - fh) + '" r="1.3" fill="' + c("#ffb300") + '"/>';
+			} else if (T !== null)
+				s += '<path d="M' + f0(x) + ',' + (T - 5) + ' l-4,-9 M' + f0(x) + ',' + (T - 5) + ' l1,-13 M' + f0(x) + ',' + (T - 5) + ' l5,-8" stroke="' + c("#3f9a35") + '" stroke-width="2" stroke-linecap="round"/>';
 		}
-		[538, 1062, 18, 1584].forEach(function (bx) {
-			s += '<g transform="translate(' + bx + ',' + (G - 4) + ')"><circle cx="-11" cy="-7" r="10" fill="' + c("#2f8a35") + '"/><circle cx="10" cy="-8" r="11" fill="' + c("#2f8a35") + '"/><circle cx="0" cy="-13" r="12" fill="' + c("#4fb043") + '"/>' +
+		[524, 1076, 18, 1584].forEach(function (bx) {
+			var T = topAt(bx);
+			if (T !== null) s += '<g transform="translate(' + bx + ',' + (T - 4) + ')"><circle cx="-11" cy="-7" r="10" fill="' + c("#2f8a35") + '"/><circle cx="10" cy="-8" r="11" fill="' + c("#2f8a35") + '"/><circle cx="0" cy="-13" r="12" fill="' + c("#4fb043") + '"/>' +
 				'<circle cx="-5" cy="-15" r="2" fill="' + c("#ff7fb0") + '"/><circle cx="6" cy="-10" r="2" fill="' + c("#ff7fb0") + '"/></g>';
 		});
-		s += pine(-6, G + 6, 2.1, c("#2c8038"), c("#144d24")) + pine(1608, G + 6, 2.3, c("#2c8038"), c("#144d24"));
+		s += pine(-6, topAt(0) + 6, 2.1, c("#2c8038"), c("#144d24")) + pine(1608, topAt(1600) + 6, 2.3, c("#2c8038"), c("#144d24"));
 		return s;
 	}
 
