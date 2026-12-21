@@ -1480,7 +1480,7 @@ function beginLive() {
 	G.phase = "live"; G.q = 0;
 	G.aiT = Math.round(LEVELS[G.level].ai.rate * diff().rate * 30);
 	weapons("p", true).forEach(function (b) { b.GetUserData().ready = true; });
-	toast(T("¡Fuego!")); Sfx.turn();
+	Sfx.turn();
 	$("turn").textContent = T("Fuego continuo");
 	$("hint").textContent = T("Arrastra hacia atrás desde cualquier arma y suelta. Puedes disparar a ráfagas, pero el arma se calienta: si llega al rojo, toca esperar.");
 }
@@ -1523,7 +1523,10 @@ function quiet() {
 function phaseLogic() {
 	G.pt++;
 	if (G.phase === "settle") {
-		if (G.pt > 80) { G.armed = true; G.turnNo = 0; if (liveMode()) beginLive(); else beginTurn("p"); }
+		// 3, 2, 1, fire: one number a second while the base settles, so the player is ready when it starts
+		var cy = (900 - VIEW.top) / 2 + 40;
+		if (G.pt === 30 || G.pt === 90 || G.pt === 150) { pop(800, cy, String(3 - (G.pt - 30) / 60), "big count"); Sfx.click(); }
+		if (G.pt > 210) { G.armed = true; G.turnNo = 0; pop(800, cy, T("¡Fuego!"), "big count"); if (liveMode()) beginLive(); else beginTurn("p"); }
 	} else if (G.phase === "live") {
 		liveLogic();
 	} else if (G.phase === "flight") {

@@ -322,3 +322,7 @@ button { touch-action: manipulation; }
 #btnInfo { display: none; }
 .build #btnInfo { display: flex; }
 #btnInfo.off svg > :not(.off) { opacity: .45; }
+
+/* ---- Countdown before the battle ---- */
+.pop.count { font-size: 170px; stroke-width: 18px; animation: popCount .95s ease-out forwards; }
+@keyframes popCount { 0% { transform: scale(1.7); opacity: 0; } 18% { transform: scale(1); opacity: 1; } 70% { opacity: 1; } 100% { transform: scale(.85); opacity: 0; } }
