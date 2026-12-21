@@ -1,7 +1,7 @@
 // Offline copy of the game. Every file is stored when the page is first opened; after that each request
 // tries the network first (so a new version shows up at once, with no stale scripts) and falls back to
 // the stored copy when there is no connection. A new file of the game has to be added to FILES.
-var CACHE = "the-base-v3";
+var CACHE = "the-base-v4";
 var FILES = [
 	"./", "index.html", "manifest.webmanifest", "css/style.css",
 	"scripts/Box2dWeb-2.1.a.3.min.js", "scripts/i18n.js", "scripts/data.js", "scripts/audio.js", "scripts/art.js", "scripts/art-pro.js", 
@@ -29,7 +29,8 @@ self.addEventListener("fetch", function (e) {
 			if (res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
 			return res;
 		}).catch(function () {
-			return caches.match(req, { ignoreSearch: true }).then(function (hit) { return hit || caches.match("index.html"); });
+			// only a page falls back to index.html: handing it out as a script or a style would break the game
+			return caches.match(req, { ignoreSearch: true }).then(function (hit) { return hit || (req.mode === "navigate" ? caches.match("index.html") : Response.error()); });
 		})
 	);
 });

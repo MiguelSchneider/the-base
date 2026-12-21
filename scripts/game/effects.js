@@ -60,7 +60,7 @@ function boomFx(x, y, R) {
 	sparks(x, y, Math.round(8 + R * 5), Math.random() < 0.5 ? "#ffd54f" : "#ff8a3d", 6 + R * 3);
 	G.shake = Math.max(G.shake, R * 5);
 	Sfx.boom(Math.min(1, R / 4));
-	if (R >= 3.5) { pop(px, py - 40, T("¡BUM!"), "big"); flash(0.5); }
+	if (R >= 3.5) { pop(px, py - 40, T("¡BUM!"), "big"); flashScreen(0.5); }
 	// A scorch mark where it went off near the ground
 	var gy = groundAt(x);
 	if (Math.abs(y - gy) < 1.3 && layers.decals.childNodes.length < 40)
@@ -71,7 +71,7 @@ function pop(x, y, text, cls) {
 	layers.fx.appendChild(g);
 	setTimeout(function () { g.remove(); }, 1000);
 }
-function flash(v) {
+function flashScreen(v) {
 	var f = $("flash");
 	if (f.animate) f.animate([{ opacity: v }, { opacity: 0 }], { duration: 500, easing: "ease-out" });
 }

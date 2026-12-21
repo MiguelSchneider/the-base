@@ -213,7 +213,7 @@ $("btnInfo").onclick = function () {
 $("btnInfo").classList.toggle("off", !infoOn());
 $("card").addEventListener("click", function (e) { if (e.target.closest(".x")) { $("card").classList.remove("show"); Sfx.click(); } });
 function showCard(it) {
-	var c = $("card"), r = it.getBoundingClientRect(), sr = stage.getBoundingClientRect(), em = sr.width / 100;
+	var c = $("card"), r = it.getBoundingClientRect(), sr = stageEl.getBoundingClientRect(), em = sr.width / 100;
 	if (!infoOn()) return;
 	// with a finger the card stays up, so it has a cross to close it
 	c.innerHTML = (touch ? '<button class="x" aria-label="' + T("Cerrar") + '"><svg viewBox="0 0 24 24"><path d="M6,6 L18,18 M18,6 L6,18"/></svg></button>' : '') + cardHtml(it.dataset.type);

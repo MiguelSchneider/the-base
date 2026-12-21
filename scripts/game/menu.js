@@ -30,7 +30,7 @@ function showMenu() {
 	applyLang();
 	G.phase = "menu";
 	clearWorld();
-	stage.classList.remove("build");
+	stageEl.classList.remove("build");
 	$("result").classList.remove("show");
 	var h = "", dots = "";
 	LEVELS.forEach(function (L, i) {

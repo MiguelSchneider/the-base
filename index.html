@@ -94,6 +94,17 @@
 	</div>
 </div>
 <div id="rotate"><div><svg viewBox="0 0 120 80" width="160"><rect x="42" y="6" width="36" height="68" rx="6" fill="none" stroke="#5b6694" stroke-width="4"/><rect x="8" y="22" width="104" height="52" rx="7" fill="#1a2040" stroke="#ffca28" stroke-width="4"/><path d="M92,10 a26,26 0 0 1 18,8 l-9,1 m9,-1 l1,-9" fill="none" stroke="#ffca28" stroke-width="3.5" stroke-linecap="round"/></svg><p data-t="Gira la pantalla para jugar">Gira la pantalla para jugar</p></div></div>
+<script>
+// If a script fails while the game loads there is nothing to see on a tablet: say what happened
+window.addEventListener("error", function (e) {
+	if (window.Base) return;
+	var d = document.getElementById("loadError") || document.body.appendChild(document.createElement("pre"));
+	d.id = "loadError";
+	d.style.cssText = "position:fixed;z-index:99;left:0;right:0;top:0;margin:0;padding:12px;background:#fff;color:#b00020;font:14px/1.4 monospace;white-space:pre-wrap";
+	var f = e.filename || (e.target && e.target.src) || "";
+	d.textContent += "The game could not load / El juego no se ha podido cargar\n" + (e.message || "file not loaded") + " · " + f.split("/").slice(-2).join("/") + (e.lineno ? ":" + e.lineno : "") + "\n";
+}, true);
+</script>
 <script src="scripts/Box2dWeb-2.1.a.3.min.js"></script>
 <script src="scripts/i18n.js"></script>
 <script src="scripts/data.js"></script>

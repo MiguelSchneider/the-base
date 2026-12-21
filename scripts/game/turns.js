@@ -10,19 +10,19 @@ function beginTurn(team, second) {
 	var ws = weapons(team, true);
 	if (!ws.length) {
 		if (second) return tie();
-		toast(T(team === "p" ? "¡No te queda munición!" : "¡El enemigo no tiene munición!"), true);
+		showToast(T(team === "p" ? "¡No te queda munición!" : "¡El enemigo no tiene munición!"), true);
 		return beginTurn(team === "p" ? "e" : "p", true);
 	}
 	if (team === "p") {
 		G.turnNo++;
 		ws.forEach(function (b) { b.GetUserData().ready = true; });
-		toast(T("¡Tu turno!")); Sfx.turn();
+		showToast(T("¡Tu turno!")); Sfx.turn();
 		$("turn").textContent = T("Tu turno");
 		$("hint").textContent = T("Elige un arma: arrastra hacia atrás desde ella y suelta para disparar. Un disparo por turno.");
 		G.phase = "aim";
 	} else {
 		if (!aiPick(ws)) return;
-		toast(T("Turno enemigo")); Sfx.enemy();
+		showToast(T("Turno enemigo")); Sfx.enemy();
 		$("turn").textContent = T("Turno enemigo");
 		$("hint").textContent = "";
 		G.phase = "ai"; G.pt = 0;

@@ -4,7 +4,8 @@
 // The game is split over the files of scripts/game/, loaded in this order by index.html: core, menu, level,
 // build, input, world, damage, effects, shots, aim, turns, main. They are plain scripts that share the global
 // scope (no build step, no modules): a function of one file is called from any other. So a name declared at the
-// top of one of them is taken in all, and what a file runs while it loads (beyond declaring functions and adding
+// top of one of them is taken in all (and it must not be the id of an element of the page: older Safari does not
+// let a global shadow it), and what a file runs while it loads (beyond declaring functions and adding
 // listeners) may only use what its own file or an earlier one declares. main.js, the last one, starts the game.
 //
 // This file: constants, settings, the state of the game (G) and small helpers; the land.
@@ -32,7 +33,7 @@ function liveMode() { return localStorage.getItem("base.mode") !== "turns"; }
 function proMode() { return localStorage.getItem("base.gfx") !== "toon"; }
 function applyStyle() {
 	Art.style = proMode() ? "pro" : "toon";
-	stage.classList.toggle("pro", proMode());
+	stageEl.classList.toggle("pro", proMode());
 }
 function diff() { return DIFFS[localStorage.getItem("base.diff")] || DIFFS.normal; }
 // Continuous fire heats the player's weapons: a shot adds HEAT_SHOT (times the difficulty), HEAT_COOL goes every step;
@@ -43,7 +44,7 @@ function ammoOf(type) { return WEAPONS[type].ammo * (liveMode() ? AMMO_LIVE : 1)
 function freeMode() { return unlockAll || localStorage.getItem("base.free") === "on"; }
 
 function $(id) { return document.getElementById(id); }
-var stage = $("stage"), svg = $("svg");
+var stageEl = $("stage"), svgEl = $("svg");
 var layers = { scenery: $("scenery"), decals: $("decals"), zone: $("zone"), bodies: $("bodies"), fx: $("fx"), aim: $("aim") };
 $("defs").innerHTML = Art.defs + Art.pro.defs;
 
@@ -102,7 +103,7 @@ function groundAt(x) {
 // y of the ground under the grid that starts at zx
 function baseY(zx) { var L = G.land; return GROUND - (!L ? 0 : zx === ZP ? L.p : zx === ZE ? L.e : L.m); }
 
-function toast(text, small) {
+function showToast(text, small) {
 	var t = $("toast");
 	t.textContent = text;
 	t.className = small ? "small" : "";

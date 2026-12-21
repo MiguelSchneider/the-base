@@ -118,7 +118,7 @@ function coreLost(team, x, y) {
 	explode(x, y, { radius: 5, dmg: 70, push: 30 });
 	coreFx(team, x, y);
 	pop(x * S, y * S - 60, T("¡BUUUM!"), "big");
-	flash(1);
+	flashScreen(1);
 	G.shake = 60;
 	Sfx.coreBoom();
 	if (G.over) return;

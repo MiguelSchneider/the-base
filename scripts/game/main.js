@@ -123,11 +123,11 @@ var VIEW = { top: 0, h: 900 };
 function fit() {
 	var ratio = Math.max(9 / 16, Math.min(3 / 4, window.innerHeight / window.innerWidth));
 	var w = Math.min(window.innerWidth, window.innerHeight / ratio);
-	stage.style.width = w + "px";
-	stage.style.height = w * ratio + "px";
-	stage.style.fontSize = w / 100 + "px";
+	stageEl.style.width = w + "px";
+	stageEl.style.height = w * ratio + "px";
+	stageEl.style.fontSize = w / 100 + "px";
 	VIEW.h = Math.round(1600 * ratio); VIEW.top = VIEW.h - 900;
-	svg.setAttribute("viewBox", "0 " + (-VIEW.top) + " 1600 " + VIEW.h);
+	svgEl.setAttribute("viewBox", "0 " + (-VIEW.top) + " 1600 " + VIEW.h);
 }
 window.addEventListener("resize", fit);
 window.addEventListener("orientationchange", function () { setTimeout(fit, 200); });

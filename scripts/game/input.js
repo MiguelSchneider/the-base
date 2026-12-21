@@ -4,7 +4,7 @@
 // ---- build input
 
 function svgPoint(e) {
-	var r = svg.getBoundingClientRect();
+	var r = svgEl.getBoundingClientRect();
 	return { x: (e.clientX - r.left) / r.width * 1600, y: (e.clientY - r.top) / r.height * VIEW.h - VIEW.top };
 }
 function cellAt(pt) { return { c: Math.floor(pt.x / S - ZP), r: Math.floor(baseY(ZP) - pt.y / S) }; }
@@ -32,7 +32,7 @@ function buildDown(e, pt) {
 	var cell = cellAt(pt), p = pieceAt(cell.c, cell.r);
 	if (p) G.drag = { p: p, dc: cell.c - p.c, dr: cell.r - p.r, moved: false, c: p.c, r: p.r, tap: touch };
 	else if (G.sel) {
-		if (remaining(G.sel) <= 0) { Sfx.nope(); toast(T("No te quedan piezas de {0}", nameOf(G.sel)), true); return; }
+		if (remaining(G.sel) <= 0) { Sfx.nope(); showToast(T("No te quedan piezas de {0}", nameOf(G.sel)), true); return; }
 		G.paint = true; tryPlace(cell);
 	}
 }
@@ -72,7 +72,7 @@ function removePiece(p) {
 
 // One pointer at a time: a second finger does nothing while the first is down
 var activePointer = null;
-svg.addEventListener("pointerdown", function (e) {
+svgEl.addEventListener("pointerdown", function (e) {
 	if (activePointer !== null) return;
 	activePointer = e.pointerId;
 	var pt = svgPoint(e);
@@ -80,16 +80,16 @@ svg.addEventListener("pointerdown", function (e) {
 	$("card").classList.remove("show");
 	if (G.phase === "build") buildDown(e, pt);
 	else if (G.phase === "aim" || G.phase === "live") aimDown(pt);
-	try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+	try { svgEl.setPointerCapture(e.pointerId); } catch (err) {}
 });
-svg.addEventListener("pointermove", function (e) {
+svgEl.addEventListener("pointermove", function (e) {
 	if (activePointer !== null && e.pointerId !== activePointer) return;
 	var pt = svgPoint(e);
 	G.pointer = pt;
 	if (G.phase === "build") buildMove(pt);
 	showTip(pt);
 });
-svg.addEventListener("pointerleave", function () { $("tip").classList.remove("show"); });
+svgEl.addEventListener("pointerleave", function () { $("tip").classList.remove("show"); });
 function pointerEnd(e, cancelled) {
 	if (e.pointerId !== activePointer) return;
 	activePointer = null;
@@ -98,9 +98,9 @@ function pointerEnd(e, cancelled) {
 	else if (cancelled) { G.aim = null; layers.aim.innerHTML = ""; }
 	else if (G.phase === "aim" || G.phase === "live") aimUp();
 }
-svg.addEventListener("pointerup", function (e) { pointerEnd(e, false); });
-svg.addEventListener("pointercancel", function (e) { pointerEnd(e, true); });
-svg.addEventListener("contextmenu", function (e) {
+svgEl.addEventListener("pointerup", function (e) { pointerEnd(e, false); });
+svgEl.addEventListener("pointercancel", function (e) { pointerEnd(e, true); });
+svgEl.addEventListener("contextmenu", function (e) {
 	e.preventDefault();
 	if (G.phase !== "build") return;
 	var cell = cellAt(svgPoint(e));

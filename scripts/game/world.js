@@ -5,10 +5,10 @@
 
 function startBattle() {
 	if (G.phase !== "build") return;
-	if (!G.pieces.some(function (p) { return p.kind === "weapon"; })) { Sfx.nope(); toast(T("¡Coloca al menos un arma!"), true); return; }
+	if (!G.pieces.some(function (p) { return p.kind === "weapon"; })) { Sfx.nope(); showToast(T("¡Coloca al menos un arma!"), true); return; }
 	saveLayout();
 	G.beauty = computeBeauty(G.pieces);
-	stage.classList.remove("build");
+	stageEl.classList.remove("build");
 	layers.zone.innerHTML = ""; layers.bodies.innerHTML = "";
 	buildWorld();
 	G.pieces.forEach(function (p) { spawnPiece(p, "p", ZP); });

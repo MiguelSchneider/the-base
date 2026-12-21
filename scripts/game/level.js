@@ -28,7 +28,7 @@ function openLevel(n, keep) {
 	G.phase = "build";
 	$("menu").classList.remove("show");
 	$("result").classList.remove("show");
-	stage.classList.add("build");
+	stageEl.classList.add("build");
 	$("levelName").textContent = T("Nivel {0}", n + 1) + " · " + T(L.name);
 	$("turn").textContent = T("Construye tu base");
 	$("hpP").style.width = $("hpE").style.width = "100%";
@@ -38,7 +38,7 @@ function openLevel(n, keep) {
 	var msg = [];
 	if (G.from !== null) msg.push(T(G.lost > 1 ? "Tu base del nivel {0} ({1} piezas no están en este)" : G.lost ? "Tu base del nivel {0} (1 pieza no está en este)" : "Tu base del nivel {0}", G.from + 1, G.lost));
 	if (L.news.length) msg.push(T("Nuevo: {0}", L.news.map(nameOf).join(T(" y "))));
-	if (!keep && msg.length) toast(msg.join(" · "), true);
+	if (!keep && msg.length) showToast(msg.join(" · "), true);
 }
 
 // The enemy base, grown on the same grid as the player's: shells around the core,
