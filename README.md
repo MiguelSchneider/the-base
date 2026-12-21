@@ -60,7 +60,7 @@ Then go to `http://127.0.0.1:8123/`. Add `?unlock` to the address to open every 
 | File | What it holds |
 | --- | --- |
 | `scripts/data.js` | Blocks, weapons, levels and difficulties. Balance lives here. |
-| `scripts/game.js` | The game: building, physics, damage, the enemy's aim, input. |
+| `scripts/game/` | The game, in twelve files: menu, levels, building, input, physics, damage, effects, shots, aiming, turns, and the loop. |
 | `scripts/art.js`, `scripts/art-pro.js` | The two sets of pictures. |
 | `scripts/i18n.js` | The English texts. |
 | `scripts/audio.js` | The sounds. |

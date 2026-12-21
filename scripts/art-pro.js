@@ -204,7 +204,7 @@ Art.pro = (function () {
 			'<linearGradient id="gHaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + sky[2] + '" stop-opacity="0"/><stop offset="1" stop-color="' + sky[2] + '" stop-opacity=".75"/></linearGradient>' +
 			grad("gHillA", c("#6fae8c"), c("#4f9478")) + grad("gHillB", c("#5fb35a"), c("#3f8f48")) + grad("gHillC", c("#7fd04f"), c("#4fa83c")) + grad("gHillD", c("#8fdc55"), c("#58b53f")) +
 			grad("gCliff", c("#8a7460"), c("#3d3129")) + '<linearGradient id="gDepth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a120c" stop-opacity=".15"/><stop offset="1" stop-color="#1a120c" stop-opacity=".6"/></linearGradient>' + grad("gWater", c("#bfeaff"), c("#3f9fe0")) + '</defs>';
-		// On a screen taller than 16:9 the view grows upwards (see fit in game.js): more sky above y = 0
+		// On a screen taller than 16:9 the view grows upwards (see fit in game/main.js): more sky above y = 0
 		s += '<rect x="-60" y="-460" width="1720" height="404" fill="' + sky[0] + '"/>';
 		s += '<rect x="-60" y="-60" width="1720" height="' + (G + 60) + '" fill="url(#gSky)"/>';
 		if (t.night)

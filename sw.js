@@ -1,10 +1,11 @@
 // Offline copy of the game. Every file is stored when the page is first opened; after that each request
 // tries the network first (so a new version shows up at once, with no stale scripts) and falls back to
 // the stored copy when there is no connection. A new file of the game has to be added to FILES.
-var CACHE = "the-base-v2";
+var CACHE = "the-base-v3";
 var FILES = [
 	"./", "index.html", "manifest.webmanifest", "css/style.css",
-	"scripts/Box2dWeb-2.1.a.3.min.js", "scripts/i18n.js", "scripts/data.js", "scripts/audio.js", "scripts/art.js", "scripts/art-pro.js", "scripts/game.js",
+	"scripts/Box2dWeb-2.1.a.3.min.js", "scripts/i18n.js", "scripts/data.js", "scripts/audio.js", "scripts/art.js", "scripts/art-pro.js", 
+	"scripts/game/core.js", "scripts/game/menu.js", "scripts/game/level.js", "scripts/game/build.js", "scripts/game/input.js", "scripts/game/world.js", "scripts/game/damage.js", "scripts/game/effects.js", "scripts/game/shots.js", "scripts/game/aim.js", "scripts/game/turns.js", "scripts/game/main.js",
 	"icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"
 ];
 

@@ -236,14 +236,14 @@ var Art = (function () {
 		return s;
 	}
 
-	// land: { segs: [{x0, x1, h}], gaps: [{x0, x1}] } in metres (see genLand in game.js). groundY in px.
+	// land: { segs: [{x0, x1, h}], gaps: [{x0, x1}] } in metres (see genLand in game/core.js). groundY in px.
 	function scenery(rnd, theme, land, groundY) {
 		var t = themes[theme % themes.length], s = "", i, x;
 		if (api.style === "pro") return api.pro.scenery(rnd, t, groundY, land);
 		function topAt(px) { for (var q = 0; q < land.segs.length; q++) if (px >= land.segs[q].x0 * S && px <= land.segs[q].x1 * S) return groundY - land.segs[q].h * S; return null; }
 		s += '<defs><linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + t.sky[0] + '"/><stop offset="1" stop-color="' + t.sky[1] + '"/></linearGradient>' +
 			'<linearGradient id="gSoil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + t.soil[0] + '"/><stop offset="1" stop-color="' + t.soil[1] + '"/></linearGradient></defs>';
-		// On a screen taller than 16:9 the view grows upwards (see fit in game.js): more sky above y = 0
+		// On a screen taller than 16:9 the view grows upwards (see fit in game/main.js): more sky above y = 0
 		s += '<rect x="-60" y="-460" width="1720" height="404" fill="' + t.sky[0] + '"/>';
 		s += '<rect x="-60" y="-60" width="1720" height="1020" fill="url(#gSky)"/>';
 		if (t.night)
