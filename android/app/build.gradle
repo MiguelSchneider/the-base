@@ -1,0 +1,55 @@
+plugins {
+	id "com.android.application"
+}
+
+// The key that signs what is uploaded to Google Play: keystore.properties (not in the repository) says where it is
+def keys = new Properties()
+def keysFile = rootProject.file("keystore.properties")
+if (keysFile.exists()) keysFile.withInputStream { keys.load(it) }
+
+android {
+	namespace "io.github.miguelschneider.thebase"
+	compileSdk 36
+
+	defaultConfig {
+		applicationId "io.github.miguelschneider.thebase"
+		minSdk 24
+		targetSdk 36
+		versionCode 1
+		versionName "1.0"
+	}
+
+	signingConfigs {
+		release {
+			if (keysFile.exists()) {
+				storeFile rootProject.file(keys["storeFile"])
+				storePassword keys["storePassword"]
+				keyAlias keys["keyAlias"]
+				keyPassword keys["keyPassword"]
+			}
+		}
+	}
+
+	buildTypes {
+		release {
+			minifyEnabled false
+			if (keysFile.exists()) signingConfig signingConfigs.release
+		}
+	}
+
+	compileOptions {
+		sourceCompatibility JavaVersion.VERSION_17
+		targetCompatibility JavaVersion.VERSION_17
+	}
+}
+
+// The game itself is the web page one folder up: it is copied into the assets at every build, so there is one copy to edit
+def webAssets = layout.buildDirectory.dir("webAssets")
+def copyWeb = tasks.register("copyWeb", Sync) {
+	from(rootProject.file("..")) {
+		include "index.html", "manifest.webmanifest", "sw.js", "css/**", "scripts/**", "icons/icon*"
+	}
+	into webAssets.map { it.dir("www") }
+}
+android.sourceSets.main.assets.srcDir(webAssets)
+tasks.named("preBuild") { dependsOn copyWeb }

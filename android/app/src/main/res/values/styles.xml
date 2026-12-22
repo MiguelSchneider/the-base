@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<color name="night">#0e1226</color>
+	<!-- The colour of the page's own loading screen, so nothing white is seen while the WebView starts -->
+	<color name="splash">#1f2757</color>
+	<style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+		<item name="android:windowBackground">@color/splash</item>
+		<item name="android:statusBarColor">@color/night</item>
+		<item name="android:navigationBarColor">@color/night</item>
+		<item name="android:windowFullscreen">true</item>
+	</style>
+</resources>

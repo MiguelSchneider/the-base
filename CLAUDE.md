@@ -65,3 +65,15 @@ python3 -m http.server 8123 --bind 127.0.0.1
 - CSS transforms override the `transform` attribute, so animated SVG elements (`.sq`, `.ew`, `.orb`…) never carry the attribute; the game moves their parent.
 
 Balance was only checked with simulated battles (a bot firing at the enemy core); it has not been tuned by hand play.
+
+## Android app
+
+`android/` is a Gradle project (Java, no libraries) that packs the game for Google Play: one activity, `MainActivity`, with a full-screen WebView in landscape. At every build the task `copyWeb` copies `index.html`, `sw.js`, `css/`, `scripts/` and the icons into the assets, and the WebView is given them under the made-up address `https://appassets.androidplatform.net/` (`serve`), for the page and for its service worker; so there is nothing to keep in step by hand, and the app asks for no permission. Back leaves a level for the menu and the menu for the launcher (`BACK` clicks `#btnMenu`). Application id `io.github.miguelschneider.thebase`; raise `versionCode` in `app/build.gradle` for every upload.
+
+Build (needs `openjdk@17` and the Android SDK from Homebrew's `android-commandlinetools`; `android/local.properties` says where the SDK is):
+
+```
+cd android && JAVA_HOME=/opt/homebrew/opt/openjdk@17 ./gradlew bundleRelease   # app/build/outputs/bundle/release/app-release.aab
+```
+
+The bundle is signed with the upload key `android/upload.jks`, whose passwords are in `android/keystore.properties`; neither is in the repository, so keep a copy of both. In the emulator use `-gpu host`: with software drawing the WebView paints parts of the page twice.
