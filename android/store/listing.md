@@ -9,7 +9,7 @@ Graphics: icon `../../icons/icon-512.png`, feature graphic `feature.png` (1024×
 ## English (en-US)
 
 Short description (80 max):
-Build your base, protect the core and blow up the enemy's. Artillery with physics.
+Build your base, protect the core and blow up the enemy's. Physics artillery.
 
 Full description:
 Build a base of blocks and weapons around your core, then trade shots with the enemy base across the field until one core blows up.
@@ -26,7 +26,7 @@ Drag back from a weapon and let go to fire; tap it to repeat the shot.
 ## Español (es-ES)
 
 Descripción breve:
-Construye tu base, protege el núcleo y revienta el del enemigo. Artillería con física.
+Construye tu base, protege el núcleo y revienta el del enemigo. Pura física.
 
 Descripción completa:
 Construye una base de bloques y armas alrededor de tu núcleo y cruza disparos con la base enemiga hasta que uno de los dos núcleos reviente.

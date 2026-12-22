@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- Store screenshots: shows the game in a given state. tools/shots.sh opens it with headless Chrome.
+     ?lang=es|en  &shot=menu|build|battle|toon (a battle with the cartoon pictures) -->
+<meta charset="utf-8">
+<style>html,body{margin:0;height:100%;background:#0e1226;overflow:hidden}iframe{border:0;width:100%;height:100%;display:block}</style>
+<iframe id="game"></iframe>
+<script>
+var q = new URLSearchParams(location.search), lang = q.get("lang") || "en", shot = q.get("shot") || "menu";
+var LEVEL = 9;
+// a base for level 9: [type, column, row], lower rows first
+var BASE = [["stone", 8, 0], ["stone", 7, 0], ["steel", 6, 0], ["wood", 5, 0], ["wood", 2, 0],
+	["stone", 8, 1], ["stone", 7, 1], ["steel", 6, 1], ["wood", 5, 1], ["wood", 2, 1],
+	["cluster", 8, 2], ["stone", 7, 2], ["steel", 6, 2], ["beam", 2, 2],
+	["missile", 7, 3], ["steel", 6, 3], ["glass", 2, 3], ["glass", 4, 3],
+	["drill", 6, 4], ["beam", 2, 4], ["flag", 3, 5]];
+var WEAPON = { cluster: 1, missile: 1, drill: 1 };
+
+localStorage.clear();
+localStorage.setItem("base.campaign", "2"); // menu.js wipes stars and layouts of any other version
+localStorage.setItem("base.lang", lang);
+localStorage.setItem("base.sound", "off");
+if (shot === "toon") localStorage.setItem("base.gfx", "toon");
+[3, 3, 2, 3, 3, 2, 3, 1, 2].forEach(function (s, i) { localStorage.setItem("base.stars." + i, s); });
+localStorage.setItem("base.layout." + LEVEL, JSON.stringify([{ kind: "core", type: "core", c: 3, r: 0 }].concat(BASE.map(function (p) {
+	return { kind: WEAPON[p[0]] ? "weapon" : "block", type: p[0], c: p[1], r: p[2] };
+}))));
+
+var f = document.getElementById("game");
+f.onload = function () {
+	var w = f.contentWindow, d = w.document;
+	setTimeout(function () {
+		if (shot === "menu") return;
+		w.Base.G.seed = 20; w.Base.openLevel(LEVEL, true);
+		if (shot === "build") { var it = d.querySelector("#items > *"); if (it) it.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); return; }
+		w.Base.startBattle();
+		// after the countdown: three shots, one after another
+		[[7000, 0, 15, -9], [7500, 1, 14, -11], [8000, 2, 16, -7]].forEach(function (s) {
+			setTimeout(function () { var ws = w.Base.weapons("p", true); if (ws[s[1]]) w.Base.fire(ws[s[1]], s[2], s[3]); }, s[0]);
+		});
+	}, 800);
+};
+f.src = "../index.html";
+</script>
