@@ -2,7 +2,7 @@
 // tries the network first (so a new version shows up at once, with no stale scripts) and falls back to
 // the stored copy when there is no connection, or when the network does not answer in WAIT ms (a tablet
 // without a connection does not always fail at once). A new file of the game has to be added to FILES.
-var CACHE = "the-base-v5", WAIT = 3000;
+var CACHE = "the-base-v6", WAIT = 3000;
 var FILES = [
 	"./", "index.html", "manifest.webmanifest", "css/style.css",
 	"scripts/Box2dWeb-2.1.a.3.min.js", "scripts/i18n.js", "scripts/data.js", "scripts/audio.js", "scripts/art.js", "scripts/art-pro.js", 

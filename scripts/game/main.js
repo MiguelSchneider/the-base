@@ -142,3 +142,6 @@ window.Base = { G: G, groundAt: groundAt, genEnemy: genEnemy, genMiddle: genMidd
 fit();
 showMenu();
 requestAnimationFrame(frame);
+// the game is up: away with the loading screen of index.html
+$("splash").classList.add("gone");
+setTimeout(function () { $("splash").remove(); }, 500);
