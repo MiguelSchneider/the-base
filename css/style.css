@@ -342,3 +342,6 @@ button { touch-action: manipulation; }
 .coreBeam { transform-origin: center bottom; opacity: 0; mix-blend-mode: screen; animation: coreBeam 1.6s ease-out forwards; }
 .coreBeam.thin { animation-duration: 1.2s; }
 @keyframes coreBeam { 0% { transform: scaleX(.1); opacity: 1; } 12% { transform: scaleX(1.6); opacity: 1; } 45% { transform: scaleX(.8); opacity: .8; } 100% { transform: scaleX(.05); opacity: 0; } }
+
+/* ---- WebView of the Android app (see STILL in core.js): every panel over the drawing on a layer of its own ---- */
+.still > :not(svg) { will-change: transform; }

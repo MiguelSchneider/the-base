@@ -22,6 +22,7 @@ function openLevel(n, keep) {
 	G.land = genLand(n, rnd);
 	G.middle = G.land.mw ? genMiddle(n, rnd, G.land.mw) : [];
 	layers.scenery.innerHTML = Art.scenery(rnd, Math.floor(rnd() * Art.themes.length), G.land, GROUND * S);
+	stillScenery();
 	G.enemy = genEnemy(n, rnd);
 	G.pieces = loadLayout(n);
 	G.sel = null; G.drag = null;

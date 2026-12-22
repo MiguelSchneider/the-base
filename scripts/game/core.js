@@ -46,6 +46,24 @@ function freeMode() { return unlockAll || localStorage.getItem("base.free") === 
 function $(id) { return document.getElementById(id); }
 var stageEl = $("stage"), svgEl = $("svg");
 var layers = { scenery: $("scenery"), decals: $("decals"), zone: $("zone"), bodies: $("bodies"), fx: $("fx"), aim: $("aim") };
+// In the WebView of the Android app the scenery stands still. Whatever moves by itself there (clouds, windmills, stars)
+// is a layer of its own for the browser, and with those layers under it the WebView stops painting what changes
+// every frame above them: the aiming guide, and with it the top bar. Each cloud stays where its drift had it at the
+// start; the waterfall keeps flowing, because it is repainted and makes no layer.
+var STILL = /; wv\)/.test(navigator.userAgent);
+// and the panels over the drawing (top bar, palette, hint...) each get a layer of their own (.still in style.css): sharing
+// one with the drawing, they vanished for a frame every now and then while it was repainted
+if (STILL) stageEl.classList.add("still");
+function stillScenery() {
+	if (!STILL) return;
+	var all = layers.scenery.querySelectorAll("*"), i, el, cs;
+	for (i = 0; i < all.length; i++) {
+		el = all[i]; cs = getComputedStyle(el);
+		if (cs.animationName === "none" || cs.animationName === "flow") continue;
+		if (el.classList.contains("cloud")) el.setAttribute("transform", "translate(" + (-220 + 2040 * -parseFloat(cs.animationDelay) / parseFloat(cs.animationDuration)).toFixed(0) + ",0)");
+		el.style.animation = "none";
+	}
+}
 $("defs").innerHTML = Art.defs + Art.pro.defs;
 
 // Two ways to play, chosen in the menu (liveMode): by turns, where a turn is one shot with one of the

@@ -77,3 +77,5 @@ cd android && JAVA_HOME=/opt/homebrew/opt/openjdk@17 ./gradlew bundleRelease   #
 ```
 
 The bundle is signed with the upload key `android/upload.jks`, whose passwords are in `android/keystore.properties`; neither is in the repository, so keep a copy of both. In the emulator use `-gpu host`: with software drawing the WebView paints parts of the page twice.
+
+In the WebView the scenery stands still (`STILL` and `stillScenery` in `core.js`, by the `; wv)` of the user agent): with clouds, windmills or stars animated by CSS, each one a layer for the browser, the WebView of the emulator stopped painting what changes every frame above them, so the aiming guide and the top bar vanished while aiming. Seen only in the emulator (Android 16, WebView 133); not checked on a real device. To look inside the app from the Mac: `adb forward tcp:9333 localabstract:webview_devtools_remote_<pid>` and the debug build answers the Chrome DevTools protocol there.
