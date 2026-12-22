@@ -44,7 +44,7 @@ function beginLive() {
 	weapons("p", true).forEach(function (b) { b.GetUserData().ready = true; });
 	Sfx.turn();
 	$("turn").textContent = T("Fuego continuo");
-	$("hint").textContent = T("Arrastra hacia atrás desde cualquier arma y suelta. Puedes disparar a ráfagas, pero el arma se calienta: si llega al rojo, toca esperar.");
+	$("hint").textContent = T("Arrastra hacia atrás desde un arma y suelta. Después, toca el arma para repetir el disparo: las ráfagas la calientan y, si llega al rojo, toca esperar.");
 }
 function liveLogic() {
 	G.bodies.forEach(function (b) {

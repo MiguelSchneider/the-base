@@ -181,6 +181,26 @@ function showSettings() {
 		}).join("") + '</div></div>';
 	}).join("");
 	$("settings").classList.add("show");
+	offlineState();
+}
+// Says, under the settings, whether this browser keeps a copy of the game for playing without a connection:
+// the copy belongs to the place the game is opened from (the browser, or the icon on the home screen)
+function offlineState() {
+	var box = $("offlineState");
+	function say(cls, text) { box.className = cls; box.textContent = text; }
+	if (!("serviceWorker" in navigator) || !window.caches) return say("no", T("Sin conexión: no disponible en este navegador"));
+	say("", T("Sin conexión: guardando el juego…"));
+	Promise.all([navigator.serviceWorker.getRegistration(), caches.keys()]).then(function (r) {
+		var name = r[1].filter(function (k) { return k.indexOf("the-base-") === 0; }).pop();
+		if (!r[0] || !name) return say("no", T("Sin conexión: todavía no hay copia. Abre el juego otra vez con conexión."));
+		return caches.open(name).then(function (c) { return c.keys(); }).then(function (keys) {
+			var need = Array.prototype.map.call(document.querySelectorAll("script[src], link[rel=stylesheet]"), function (n) { return (n.src || n.href).split("?")[0]; });
+			var have = keys.map(function (k) { return k.url.split("?")[0]; });
+			var miss = need.filter(function (u) { return have.indexOf(u) < 0; }).length;
+			if (miss) say("no", T("Sin conexión: faltan {0} ficheros. Abre el juego otra vez con conexión.", miss));
+			else say("ok", T("Sin conexión: copia lista ✓") + " (" + name.replace("the-base-", "") + ")");
+		});
+	}).catch(function () { say("no", T("Sin conexión: no disponible en este navegador")); });
 }
 $("btnSettings").onclick = function () { Sfx.click(); showSettings(); };
 $("setClose").onclick = function () { Sfx.click(); $("settings").classList.remove("show"); };

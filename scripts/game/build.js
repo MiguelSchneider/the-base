@@ -218,7 +218,9 @@ function showCard(it) {
 	// with a finger the card stays up, so it has a cross to close it
 	c.innerHTML = (touch ? '<button class="x" aria-label="' + T("Cerrar") + '"><svg viewBox="0 0 24 24"><path d="M6,6 L18,18 M18,6 L6,18"/></svg></button>' : '') + cardHtml(it.dataset.type);
 	c.classList.toggle("sticky", touch);
-	c.style.left = Math.max(em, Math.min(sr.width - 26 * em, r.left - sr.left + r.width / 2 - 12.5 * em)) + "px";
+	// with the mouse, over the piece of the palette; with a finger it stays up, so in the middle of the screen, clear of
+	// both zones (css lifts it): over the palette it covered the cells around the core
+	c.style.left = (touch ? (sr.width - 25 * em) / 2 : Math.max(em, Math.min(sr.width - 26 * em, r.left - sr.left + r.width / 2 - 12.5 * em))) + "px";
 	c.classList.add("show");
 }
 

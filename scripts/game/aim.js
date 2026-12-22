@@ -17,14 +17,19 @@ function aimDown(pt) {
 function aimShot() {
 	var a = G.aim, p = a.b.GetPosition(), d = a.b.GetUserData(), dx = p.x - G.pointer.x / S - (a.ox || 0), dy = p.y - G.pointer.y / S - (a.oy || 0), len = Math.hypot(dx, dy) || 0.001;
 	var power = Math.min(1, len / (a.pull || MAX_PULL)), sp = WEAPONS[d.type].speed * power;
+	if (power >= 0.12) a.far = true; // pulled: letting go near the start now cancels, it is not a tap
 	return { power: power, vx: dx / len * sp, vy: dy / len * sp, ux: dx / len, uy: dy / len };
 }
 function aimUp() {
 	if (!G.aim) return;
-	var b = G.aim.b, s = aimShot();
+	var a = G.aim, b = a.b, s = aimShot();
 	G.aim = null;
 	layers.aim.innerHTML = "";
-	if (s.power < 0.12 || G.bodies.indexOf(b) < 0 || b.GetUserData().ammo <= 0) return;
+	var d = b.GetUserData();
+	if (G.bodies.indexOf(b) < 0 || d.ammo <= 0) return;
+	// A tap on a weapon, with no pull, repeats its last shot: aiming every shot again is too slow for a burst
+	if (s.power < 0.12) { if (!d.last || a.far) return; s = d.last; }
+	d.last = { vx: s.vx, vy: s.vy };
 	fire(b, s.vx, s.vy);
 }
 function drawAim() {

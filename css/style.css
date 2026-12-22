@@ -236,6 +236,9 @@ html, body { margin: 0; height: 100%; background: #0e1226; overflow: hidden; pos
 #settings .box { width: 70em; padding: 1.3em 2em 1.5em; border: .2em solid #3b4674; background: linear-gradient(#232b4a, #141930); color: #fff; box-shadow: 0 .6em 0 rgba(0, 0, 0, .35), 0 0 0 .5em rgba(10, 13, 30, .5); }
 #settings h2 { color: #fff; font-size: 2.4em; letter-spacing: .18em; text-transform: uppercase; }
 #settings h2::after { content: ""; display: block; width: 5em; height: .22em; margin: .25em auto .5em; border-radius: .2em; background: repeating-linear-gradient(-45deg, #ffca28 0 .35em, #1c2340 .35em .7em); }
+#offlineState { margin-top: .9em; font-size: 1.05em; font-weight: 700; color: #8ea0d8; }
+#offlineState.ok { color: #7be08a; }
+#offlineState.no { color: #ffb74d; }
 #setGrid { display: grid; grid-template-columns: 1fr 1fr; gap: .8em 1.8em; margin-bottom: 1em; }
 .set.wide { grid-column: 1 / -1; }
 .set.wide .seg { grid-template-columns: repeat(3, 1fr); }
@@ -315,7 +318,7 @@ button { touch-action: manipulation; }
 #langPick button.on { background: #ffca28; color: #1c2340; }
 
 /* ---- Card: cross to close it (touch) and the button that switches the cards off ---- */
-#card.sticky { pointer-events: auto; }
+#card.sticky { pointer-events: auto; bottom: 40%; }
 #card .x { position: absolute; top: .6em; right: .6em; width: 2.6em; height: 2.6em; padding: 0; border: none; border-radius: 50%; background: #e3e8f3; color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: center; }
 #card .x svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; pointer-events: none; }
 #card.sticky .head { padding-right: 2.6em; }

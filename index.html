@@ -77,6 +77,7 @@
 			<h2 data-t="Ajustes">Ajustes</h2>
 			<div id="setGrid"></div>
 			<div class="row"><button id="setClose" class="button" data-t="Hecho">Hecho</button></div>
+			<div id="offlineState"></div>
 		</div>
 	</div>
 
@@ -125,7 +126,7 @@ window.addEventListener("error", function (e) {
 <script src="scripts/game/main.js"></script>
 <script>
 // Keeps a copy of the game for playing without a connection (only over https or on localhost)
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
+if ("serviceWorker" in navigator) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
 </script>
 </body>
 </html>
